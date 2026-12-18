@@ -1,0 +1,3320 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<meta name="theme-color" content="#0b1120" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<title>핀터 공리적 집합론 — 완전판 (Act 1~4 · Ch.0~11 · v2.4)</title>
+<style>
+  :root {
+    --bg: #0b1120;
+    --bg-panel: #141e33;
+    --bg-card: #1d2b44;
+    --bg-soft: #293a58;
+    --border: #2f4263;
+    --text: #f1f5f9;
+    --text-muted: #94a3b8;
+    --primary: #38bdf8;
+    --primary-strong: #0284c7;
+    --accent: #a78bfa;
+    --success: #34d399;
+    --success-bg: rgba(52, 211, 153, 0.16);
+    --warn: #fbbf24;
+    --warn-bg: rgba(251, 191, 36, 0.16);
+    --danger: #f87171;
+    --danger-bg: rgba(248, 113, 113, 0.16);
+    --safe-bottom: env(safe-area-inset-bottom, 0px);
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0; padding: 0;
+    height: 100dvh; width: 100%; overflow: hidden;
+    background: var(--bg); color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Pretendard", "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", sans-serif;
+    line-height: 1.48; touch-action: manipulation;
+  }
+  button {
+    font-family: inherit; cursor: pointer; border: none; color: inherit;
+    transition: transform 0.1s ease, background 0.15s ease, border-color 0.15s ease;
+  }
+  button:active:not(:disabled) { transform: scale(0.96); }
+  button:disabled { opacity: 0.4; cursor: not-allowed; }
+
+  /* APP SHELL */
+  .app-shell {
+    display: flex; flex-direction: column; height: 100dvh;
+    max-width: 1180px; margin: 0 auto;
+    background: radial-gradient(circle at 50% 0%, #172554 0%, var(--bg) 55%);
+  }
+  .top-bar {
+    flex-shrink: 0; min-height: 50px; padding: 4px 8px;
+    display: flex; align-items: center; justify-content: space-between; gap: 6px;
+    background: rgba(11, 17, 32, 0.94); border-bottom: 1px solid var(--border);
+  }
+  .stage-trigger {
+    flex: 1 1 auto; min-width: 0;
+    display: inline-flex; align-items: center; gap: 6px;
+    background: var(--bg-card); border: 1px solid var(--border);
+    border-radius: 10px; padding: 6px 8px; min-height: 38px;
+    font-size: 12px; font-weight: 800; text-align: left;
+  }
+  .stage-trigger #stageShortTitle {
+    min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  }
+  .stage-trigger .badge {
+    background: linear-gradient(135deg, #38bdf8, #818cf8); color: #0b1120;
+    font-size: 10px; font-weight: 900; padding: 2px 5px; border-radius: 6px; flex-shrink: 0;
+  }
+  .top-icons {
+    flex: 0 0 auto; display: flex; align-items: center; gap: 4px;
+  }
+  .icon-btn {
+    height: 38px; width: 38px; padding: 0; border-radius: 9px;
+    background: var(--bg-card); border: 1px solid var(--border);
+    font-size: 14px; font-weight: 700; position: relative;
+    display: inline-flex; align-items: center; justify-content: center;
+  }
+  .icon-btn .due-dot {
+    position: absolute; top: -4px; right: -4px;
+  }
+  .chapter-filter-row {
+    display: flex; gap: 5px; overflow-x: auto; padding-bottom: 4px; margin-bottom: 4px;
+    -webkit-overflow-scrolling: touch;
+  }
+  .filter-chip {
+    flex: 0 0 auto; padding: 5px 10px; border-radius: 999px; font-size: 11px; font-weight: 800;
+    background: var(--bg-card); border: 1px solid var(--border); color: var(--text-muted);
+  }
+  .filter-chip.active {
+    background: rgba(56,189,248,0.2); border-color: var(--primary); color: #e0f2fe;
+  }
+  .stage-map-group.current-act {
+    border-color: var(--primary); box-shadow: 0 0 0 1px rgba(56,189,248,0.35);
+  }
+  .codex-act-card {
+    background: var(--bg); border: 1px solid var(--border); border-radius: 11px; padding: 10px;
+  }
+  .codex-bar-bg {
+    height: 6px; border-radius: 99px; background: var(--bg-soft); overflow: hidden; margin: 6px 0 8px;
+  }
+  .codex-bar-fill {
+    height: 100%; background: linear-gradient(90deg, #38bdf8, #34d399); border-radius: 99px;
+  }
+  .due-dot {
+    background: var(--danger); color: #fff; font-size: 9.5px; font-weight: 900;
+    padding: 1px 4px; border-radius: 999px;
+  }
+
+  /* Phase Switch Strip (Learn <-> Play) */
+  .phase-strip {
+    flex-shrink: 0; padding: 6px 10px;
+    background: rgba(15, 23, 42, 0.92); border-bottom: 1px solid var(--border);
+    display: grid; grid-template-columns: 1fr 1fr; gap: 6px;
+  }
+  .phase-tab {
+    height: 34px; border-radius: 9px; font-size: 12.5px; font-weight: 800;
+    background: var(--bg-card); border: 1px solid var(--border); color: var(--text-muted);
+    display: flex; align-items: center; justify-content: center; gap: 5px;
+  }
+  .phase-tab.active-lesson {
+    background: rgba(167, 139, 250, 0.22); border-color: var(--accent); color: #ede9fe;
+  }
+  .phase-tab.active-play {
+    background: rgba(56, 189, 248, 0.2); border-color: var(--primary); color: #e0f2fe;
+  }
+
+  /* Lesson View (Pre-Game Theory Briefing) */
+  .lesson-pane {
+    flex: 1; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch;
+    padding: 12px 14px 20px; display: flex; flex-direction: column; gap: 11px;
+  }
+  .lesson-hero {
+    background: linear-gradient(135deg, rgba(56,189,248,0.14), rgba(167,139,250,0.16));
+    border: 1px solid rgba(167,139,250,0.45); border-radius: 14px; padding: 13px 14px;
+  }
+  .lesson-hero-tag {
+    font-size: 11px; font-weight: 800; color: var(--accent); margin-bottom: 3px;
+  }
+  .lesson-hero-title {
+    font-size: 16.5px; font-weight: 900; margin: 0 0 4px; letter-spacing: -0.2px;
+  }
+  .lesson-hero-sub {
+    font-size: 12.5px; color: #cbd5e1; margin: 0;
+  }
+  .lesson-card {
+    background: var(--bg-panel); border: 1px solid var(--border);
+    border-radius: 13px; padding: 13px 14px;
+  }
+  .lesson-badge {
+    display: inline-block; font-size: 10.5px; font-weight: 800;
+    padding: 2px 8px; border-radius: 999px; margin-bottom: 6px;
+    background: rgba(56,189,248,0.16); color: var(--primary); border: 1px solid rgba(56,189,248,0.35);
+  }
+  .lesson-badge.def {
+    background: rgba(167,139,250,0.18); color: #ddd6fe; border-color: rgba(167,139,250,0.45);
+  }
+  .lesson-badge.ex {
+    background: var(--success-bg); color: #a7f3d0; border-color: rgba(52,211,153,0.45);
+  }
+  .lesson-heading {
+    font-size: 14.5px; font-weight: 800; margin: 0 0 6px; color: #f8fafc;
+  }
+  .lesson-formula {
+    background: rgba(11, 17, 32, 0.78); border: 1px solid var(--border);
+    border-left: 3px solid var(--accent); border-radius: 9px;
+    padding: 9px 11px; margin: 7px 0; font-size: 13.5px; font-weight: 800;
+    color: #e0f2fe; text-align: center; word-break: keep-all;
+  }
+  .lesson-body {
+    font-size: 13px; color: #cbd5e1; margin: 0; line-height: 1.56;
+  }
+  .lesson-tip {
+    font-size: 12px; color: var(--text-muted); text-align: center; padding: 2px 6px;
+  }
+
+  /* Problem Strip (Play Mode) */
+  .problem-strip {
+    flex-shrink: 0; padding: 7px 12px;
+    background: rgba(20, 30, 51, 0.9); border-bottom: 1px solid var(--border);
+    display: flex; align-items: flex-start; justify-content: space-between; gap: 8px;
+  }
+  .problem-copy {
+    flex: 1; font-size: 12.8px; font-weight: 700; line-height: 1.42;
+    max-height: 4.3em; overflow-y: auto;
+  }
+  .problem-copy.easy-mode { font-weight: 500; color: #cbd5e1; }
+  .lang-pill {
+    flex-shrink: 0; background: var(--bg-card); border: 1px solid var(--primary);
+    color: var(--primary); border-radius: 8px; padding: 4px 8px; font-size: 11px; font-weight: 800;
+  }
+  .sym {
+    display: inline-block; border-bottom: 1.5px dotted var(--primary);
+    color: #7dd3fc; font-weight: 800; padding: 0 1px; cursor: pointer;
+  }
+
+  /* Workspace (Play Mode) */
+  .workspace { flex: 1; min-height: 0; display: flex; flex-direction: column; overflow: hidden; }
+  .visual-pane {
+    flex: 0 0 auto; max-height: 42%; min-height: 185px; padding: 8px 12px 6px;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    background: radial-gradient(circle at center, rgba(30, 58, 138, 0.25) 0%, rgba(11, 17, 32, 0.65) 100%);
+    border-bottom: 1px solid var(--border); overflow: hidden;
+  }
+  .right-column { flex: 1; min-height: 0; display: flex; flex-direction: column; overflow: hidden; }
+  .status-strip {
+    flex-shrink: 0; padding: 6px 12px; background: #0f182a; border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between; gap: 6px; flex-wrap: wrap;
+    font-size: 12px; font-weight: 700;
+  }
+  .thumb-deck {
+    flex: 1; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch;
+    padding: 10px 12px 16px; display: flex; flex-direction: column; gap: 10px;
+  }
+
+  .tt-mobile-card { display: block; }
+  @media (min-width: 860px) {
+    .tt-mobile-card { display: none; }
+    .workspace { flex-direction: row; }
+    .visual-pane {
+      flex: 1.25; max-height: none; height: 100%;
+      border-bottom: none; border-right: 1px solid var(--border); padding: 18px;
+    }
+    .lesson-pane {
+      max-width: 760px; margin: 0 auto; width: 100%;
+    }
+  }
+
+  /* Bottom Bar */
+  .bottom-bar {
+    flex-shrink: 0; padding: 8px 10px calc(8px + var(--safe-bottom));
+    background: rgba(11, 17, 32, 0.96); border-top: 1px solid var(--border);
+    display: grid; grid-template-columns: 42px 54px 1fr 42px; gap: 7px; align-items: center;
+  }
+  .nav-arrow {
+    height: 44px; border-radius: 11px; background: var(--bg-card); border: 1px solid var(--border);
+    font-size: 15px; font-weight: 800; display: grid; place-items: center;
+  }
+  .hint-fab {
+    height: 44px; border-radius: 11px; background: var(--warn-bg);
+    border: 1px solid rgba(251,191,36,0.5); color: var(--warn);
+    font-size: 11.5px; font-weight: 800; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; line-height: 1.1;
+  }
+  .cta-btn {
+    height: 44px; border-radius: 11px; font-size: 13.5px; font-weight: 800; color: #fff;
+    background: linear-gradient(135deg, #38bdf8, #2563eb);
+    box-shadow: 0 4px 14px rgba(37, 99, 235, 0.35); padding: 0 12px;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .cta-btn.danger { background: linear-gradient(135deg, #f43f5e, #e11d48); }
+  .cta-btn.success { background: linear-gradient(135deg, #10b981, #059669); }
+
+  /* Common UI Cards */
+  .toast {
+    padding: 9px 11px; border-radius: 10px; font-size: 12.5px; font-weight: 600;
+    border: 1px solid var(--border); background: var(--bg-panel);
+  }
+  .toast.ok { background: var(--success-bg); border-color: var(--success); color: #d1fae5; }
+  .toast.err { background: var(--danger-bg); border-color: var(--danger); color: #fee2e2; }
+  .toast.warn { background: var(--warn-bg); border-color: var(--warn); color: #fef3c7; }
+
+  .card {
+    background: var(--bg-panel); border: 1px solid var(--border); border-radius: 12px; padding: 10px;
+  }
+  .card-head {
+    display: flex; justify-content: space-between; align-items: center;
+    font-size: 12px; font-weight: 800; color: var(--primary); margin-bottom: 7px;
+  }
+  .small-btn {
+    min-height: 44px; padding: 6px 10px; border-radius: 8px; background: var(--bg-card);
+    border: 1px solid var(--border); font-size: 11.5px; font-weight: 800;
+  }
+  .small-btn.primary { background: var(--primary-strong); border-color: var(--primary); color: #fff; }
+  .opt-btn {
+    width: 100%; text-align: left; min-height: 42px; padding: 9px 11px; border-radius: 9px;
+    background: var(--bg-card); border: 1.5px solid var(--border); font-size: 12.5px; font-weight: 700;
+  }
+  .opt-btn.sel { border-color: var(--primary); background: rgba(56,189,248,0.2); color: #e0f2fe; }
+  .opt-btn.right { border-color: var(--success); background: var(--success-bg); }
+  .opt-btn.wrong { border-color: var(--danger); background: var(--danger-bg); }
+
+  .opt-stack { display: flex; flex-direction: column; gap: 6px; }
+  .verdict-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .verdict-btn {
+    height: 42px; border-radius: 10px; background: var(--bg-panel);
+    border: 2px solid var(--border); font-size: 13px; font-weight: 800;
+  }
+  .verdict-btn.sel-true { border-color: var(--success); background: var(--success-bg); color: #a7f3d0; }
+  .verdict-btn.sel-false { border-color: var(--danger); background: var(--danger-bg); color: #fecaca; }
+
+  @keyframes hintGlow {
+    0%,100% { box-shadow: 0 0 0 0 rgba(251,191,36,0.85); border-color: #fbbf24; }
+    50% { box-shadow: 0 0 14px 3px rgba(251,191,36,0.75); border-color: #fde68a; }
+  }
+  .hint-highlight { animation: hintGlow 1.1s infinite !important; }
+
+  /* Engine 1: Truth Table */
+  .tt-table { width: 100%; max-width: 380px; border-collapse: collapse; font-size: 12px; }
+  .tt-table th, .tt-table td { border: 1px solid var(--border); padding: 5px 6px; text-align: center; }
+  .tt-table th { background: rgba(15,23,42,0.85); color: var(--primary); font-weight: 800; }
+  .tt-btn {
+    min-width: 44px; height: 44px; border-radius: 7px; font-weight: 900; font-size: 12px;
+    background: var(--bg-card); border: 1.5px solid var(--border);
+  }
+  .tt-btn.t { background: var(--success-bg); border-color: var(--success); color: #6ee7b7; }
+  .tt-btn.f { background: var(--danger-bg); border-color: var(--danger); color: #fca5a5; }
+
+  /* Engine 2: Venn & Grid */
+  .cart-grid {
+    display: grid; grid-template-columns: 26px repeat(3, minmax(58px, 78px));
+    grid-template-rows: repeat(3, minmax(42px, 52px)) 18px; gap: 4px;
+    align-items: center; justify-items: center;
+  }
+  .axis-lbl { font-size: 10.5px; font-weight: 800; color: var(--text-muted); }
+  .tile {
+    width: 100%; height: 100%; border-radius: 8px; border: 1.5px solid var(--border);
+    background: rgba(15,23,42,0.65); display: flex; flex-direction: column;
+    align-items: center; justify-content: center; font-size: 11px; font-weight: 700; color: #64748b;
+  }
+  .tile.both { background: rgba(52,211,153,0.24); border-color: var(--success); color: #ecfdf5; }
+  .tile.lhs-only { background: rgba(56,189,248,0.28); border: 2px solid #f43f5e; color: #e0f2fe; }
+  .tile.rhs-only { background: rgba(250,204,21,0.28); border: 2px solid #f43f5e; color: #fef9c3; }
+  .set-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; }
+  .set-card { background: var(--bg-panel); border: 1px solid var(--border); border-radius: 10px; padding: 7px; }
+  .num-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; margin-top: 5px; }
+  .num-btn {
+    min-height: 44px; border-radius: 7px; background: var(--bg-card);
+    border: 1px solid var(--border); font-weight: 800; font-size: 13px; color: var(--text-muted);
+  }
+  .num-btn.on { background: var(--primary-strong); border-color: var(--primary); color: #fff; }
+
+  /* Engine 7: Axiom & Paradox */
+  .paradox-box {
+    width: 100%; max-width: 360px; padding: 12px; border-radius: 12px;
+    background: rgba(15,23,42,0.8); border: 2px solid var(--border); text-align: center;
+  }
+  .paradox-box.boom { border-color: var(--danger); background: var(--danger-bg); }
+  .paradox-box.safe { border-color: var(--success); background: var(--success-bg); }
+  .axiom-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; }
+  .axiom-btn {
+    padding: 8px; border-radius: 9px; background: var(--bg-card); border: 1.5px solid var(--border);
+    text-align: left; font-size: 11.5px; font-weight: 700;
+  }
+  .axiom-btn.on { border-color: var(--success); background: var(--success-bg); color: #d1fae5; }
+
+  /* Bottom Sheet */
+  .sheet-backdrop {
+    position: fixed; inset: 0; background: rgba(2,6,23,0.72); backdrop-filter: blur(4px);
+    display: none; align-items: flex-end; justify-content: center; z-index: 100;
+  }
+  .sheet-backdrop.open { display: flex; }
+  .sheet {
+    width: 100%; max-width: 620px; max-height: 80dvh; background: var(--bg-panel);
+    border-top: 1px solid var(--border); border-radius: 20px 20px 0 0;
+    padding: 12px 16px calc(18px + var(--safe-bottom));
+    display: flex; flex-direction: column; overflow: hidden;
+  }
+  .sheet-handle { width: 40px; height: 4px; border-radius: 99px; background: #475569; margin: 0 auto 10px; flex-shrink: 0; }
+  .sheet-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; flex-shrink: 0; }
+  .sheet-head h2 { margin: 0; font-size: 15.5px; }
+  .sheet-body { overflow-y: auto; -webkit-overflow-scrolling: touch; display: flex; flex-direction: column; gap: 8px; }
+
+  .tab-row { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; margin-bottom: 8px; }
+  .debrief-section {
+    background: var(--bg); border: 1px solid var(--border); border-left: 4px solid var(--primary);
+    border-radius: 12px; padding: 12px 13px; margin-bottom: 4px;
+  }
+  .debrief-section.how { border-left-color: var(--success); }
+  .debrief-section.caution { border-left-color: var(--danger); }
+  .debrief-section.next { border-left-color: var(--accent); }
+  .debrief-sec-title {
+    font-size: 13px; font-weight: 900; margin-bottom: 6px; display: flex; align-items: center; justify-content: space-between;
+  }
+  .debrief-step {
+    background: rgba(15, 23, 42, 0.72); border: 1px solid var(--border); border-radius: 9px;
+    padding: 8px 10px; margin-bottom: 6px; font-size: 12.5px; line-height: 1.52;
+  }
+  .debrief-step-num {
+    display: inline-block; background: var(--primary-strong); color: #fff;
+    font-size: 10.5px; font-weight: 800; padding: 1px 6px; border-radius: 5px; margin-right: 6px;
+  }
+  .debrief-callout {
+    margin-top: 7px; padding: 8px 10px; border-radius: 8px; font-size: 12px;
+    background: rgba(251, 191, 36, 0.12); border: 1px solid rgba(251, 191, 36, 0.35); color: #fef3c7;
+  }
+  .link-map-box {
+    margin: 9px auto 0;
+    width: 100%;
+    max-width: 340px;
+    background: radial-gradient(circle at top, rgba(167,139,250,0.14), rgba(11,17,32,0.88));
+    border: 1px solid rgba(167,139,250,0.38);
+    border-radius: 11px;
+    padding: 8px;
+  }
+  .link-map-caption {
+    font-size: 11px; font-weight: 800; color: #c4b5fd;
+    margin-bottom: 5px; display: flex; justify-content: space-between;
+  }
+  .link-map-svg {
+    width: 100%;
+    height: auto;
+    max-height: 170px;
+    display: block;
+    margin: 0 auto;
+  }
+  .tab-btn {
+    padding: 7px 4px; border-radius: 8px; background: var(--bg-card); border: 1px solid var(--border);
+    font-size: 11px; font-weight: 800; color: var(--text-muted);
+  }
+  .tab-btn.active { background: var(--primary-strong); border-color: var(--primary); color: #fff; }
+
+  .hint-card {
+    background: var(--warn-bg); border: 1px solid rgba(251,191,36,0.4);
+    border-radius: 10px; padding: 9px 11px; font-size: 12.5px; color: #fef3c7;
+  }
+  .codex-item {
+    background: var(--bg); border: 1px solid var(--border); border-left: 4px solid var(--success);
+    border-radius: 10px; padding: 10px 12px;
+  }
+  .codex-item.locked { border-left-color: #475569; opacity: 0.6; }
+
+  .stage-map-group { background: var(--bg); border: 1px solid var(--border); border-radius: 11px; padding: 10px; }
+  .stage-map-pills { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 6px; margin-top: 7px; }
+  .map-pill {
+    min-height: 40px; border-radius: 9px; background: var(--bg-card); border: 1px solid var(--border);
+    font-size: 11.5px; font-weight: 800; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 4px;
+  }
+  .map-pill.active { background: #1d4ed8; border-color: #60a5fa; color: #fff; }
+  .map-pill.cleared { border-color: var(--success); }
+
+  .sym-toast {
+    position: fixed; left: 50%; bottom: calc(66px + var(--safe-bottom)); transform: translateX(-50%);
+    width: calc(100% - 28px); max-width: 440px; background: #020617; border: 1.5px solid var(--primary);
+    border-radius: 12px; padding: 10px 13px; font-size: 12.5px; z-index: 150; display: none;
+    box-shadow: 0 12px 30px rgba(0,0,0,0.6);
+  }
+  .sym-toast.open { display: block; }
+  .hidden { display: none !important; }
+</style>
+<link rel="manifest" href="manifest.json" />
+<link rel="icon" href="icons/icon-192.png" />
+<link rel="apple-touch-icon" href="icons/icon-192.png" />
+<meta name="mobile-web-app-capable" content="yes" />
+</head>
+<body>
+
+<div class="app-shell">
+  <!-- 1. Top Bar -->
+  <header class="top-bar">
+    <button class="stage-trigger" id="stageTriggerBtn" data-action="open-sheet" data-sheet="stageSheet">
+      <span class="badge" id="stageBadge">0.2</span>
+      <span id="stageShortTitle">러셀의 역설</span>
+      <span style="opacity:.7;">▾</span>
+    </button>
+    <div class="top-icons">
+      <button class="icon-btn" id="reviewBtn" data-action="open-sheet" data-sheet="reviewSheet" title="SRS 복습 덱">
+        🔁 <span class="due-dot" id="dueBadge" style="display:none;">0</span>
+      </button>
+      <button class="icon-btn" data-action="reset-board" title="보드 초기화">↩</button>
+      <button class="icon-btn" data-action="open-sheet" data-sheet="dictSheet" title="기호·용어 사전">📖</button>
+      <button class="icon-btn" data-action="open-sheet" data-sheet="codexSheet" title="도감·챕터 해금" aria-label="도감 및 챕터 해금">🗂️</button>
+    </div>
+  </header>
+
+  <!-- 2. Learn <-> Play Switch Strip -->
+  <div class="phase-strip">
+    <button class="phase-tab" id="tabLesson" data-action="set-phase" data-phase="lesson">📖 1. 이론 브리핑</button>
+    <button class="phase-tab" id="tabPlay" data-action="set-phase" data-phase="play">🎮 2. 이해 확인 게임</button>
+  </div>
+
+  <!-- 3A. Pre-Game Theory Briefing Pane -->
+  <section class="lesson-pane" id="lessonPane"></section>
+
+  <!-- 3B. Play Mode Problem Strip + Split Workspace -->
+  <div class="problem-strip hidden" id="problemStrip">
+    <div class="problem-copy" id="problemCopy"></div>
+    <button class="lang-pill" id="langToggleBtn" data-action="toggle-lang">쉬운말</button>
+  </div>
+  <div class="workspace hidden" id="playWorkspace">
+    <section class="visual-pane" id="visualPane"></section>
+    <div class="right-column">
+      <div class="status-strip" id="statusStrip"></div>
+      <section class="thumb-deck" id="thumbDeck"></section>
+    </div>
+  </div>
+
+  <!-- 4. Sticky Bottom Action Bar -->
+  <footer class="bottom-bar">
+    <button class="nav-arrow" id="prevStageBtn" data-action="prev-stage" aria-label="이전">◀</button>
+    <button class="hint-fab" id="hintFabBtn" data-action="open-sheet" data-sheet="hintSheet">
+      <span id="hintIconLabel">💡힌트</span>
+      <span id="hintBadgeText" style="font-size:10px;">0/4</span>
+    </button>
+    <button class="cta-btn" id="primaryCtaBtn" data-action="primary-cta">🎮 이해 확인 게임 시작!</button>
+    <button class="nav-arrow" id="nextStageBtn" data-action="next-stage" aria-label="다음">▶</button>
+  </footer>
+</div>
+
+<!-- Bottom Sheet Drawer -->
+<div class="sheet-backdrop" id="sheetBackdrop" data-action="close-sheet-backdrop">
+  <div class="sheet" role="dialog" aria-modal="true">
+    <div class="sheet-handle"></div>
+    <div class="sheet-head">
+      <h2 id="sheetTitle">제목</h2>
+      <button class="small-btn" data-action="close-sheet">닫기 ✕</button>
+    </div>
+    <div class="sheet-body" id="sheetBody"></div>
+  </div>
+</div>
+
+<!-- Mobile Symbol Toast -->
+<div class="sym-toast" id="symToast" data-action="close-sym-toast"></div>
+
+<script>
+/* =========================================================================
+   CLEAN ARCHITECTURE CORE SHELL (v1.4 — Hardened Learning & Verification)
+   ========================================================================= */
+(() => {
+  'use strict';
+
+  /* ---------- LAYER 1: DOMAIN CORE ---------- */
+  const Glossary = {
+    '모임(Class)': '이 책의 모든 기본 대상. 원소가 될 수 있는 "집합(Set)"과 너무 커서 원소가 될 수 없는 "고유 모임(Proper Class)"으로 나뉜다.',
+    '고유 모임': '러셀 모임이나 전체 모임(𝒰)처럼 너무 거대해서 다른 모임의 원소가 될 수 없는 모임(Class).',
+    '집합(Set)': '어떤 모임(Class)의 원소가 될 수 있는 안전한 크기의 모임(Class). 핀터 교재에서는 원소(element)와 동의어.',
+    '∈': '원소 기호: 왼쪽 대상이 오른쪽 모임(Class) 안에 속한다.',
+    '∉': '원소가 아님: 왼쪽 대상이 오른쪽 모임(Class)에 속하지 않는다.',
+    '⊆': '부분모임: 왼쪽 모임(Class)의 모든 원소가 오른쪽 모임(Class)에 속한다.',
+    '⇒': '형식 함의(이면): 앞이 참이고 뒤가 거짓일 때만 거짓. 앞이 거짓이면 항상 참!',
+    '⇔': '동치(필요충분조건): 양쪽의 진릿값이 언제나 완전히 같다.',
+    '¬': '부정(not): 참과 거짓을 반대로 뒤집는다.',
+    '∧': '논리곱(그리고): 둘 다 참일 때만 참.',
+    '∨': '논리합(또는): 둘 중 하나라도 참이면 참.',
+    '∩': '교집합(교모임): 양쪽 모임(Class)에 공통으로 속한 원소들의 모임.',
+    '∪': '합집합(합모임): 양쪽 모임(Class) 중 하나라도 속한 원소들의 모임.',
+    '×': '데카르트 곱: 순서쌍 (x, y)들의 모임(Class).',
+    '∅': '공모임(공집합): 원소가 하나도 없는 모임(Class). 공리 A4에 의해 집합(Set)이다.',
+    '𝒫': '멱집합: 주어진 집합(Set) A의 모든 부분집합을 모아 만든 집합(Set) (공리 A7).'
+  };
+
+  const SRS_INTERVALS = [1, 3, 7, 14];
+  const SRSEngine = {
+    nextReviewAt(level, now = Date.now()) {
+      const days = SRS_INTERVALS[Math.min(level, SRS_INTERVALS.length - 1)];
+      return now + days * 86400000;
+    },
+    isDue(rec, now = Date.now()) {
+      if (!rec) return false;
+      return !rec.nextReview || now >= rec.nextReview;
+    }
+  };
+
+  const engines = new Map();
+  const acts = [];
+  const flatStages = [];
+
+  const AppRegistry = {
+    registerGlossary(map) { Object.assign(Glossary, map); },
+    registerEngine(id, def) { engines.set(id, def); },
+    registerAct(actDef) {
+      acts.push(actDef);
+      for (const s of actDef.stages) {
+        flatStages.push({ ...s, actId: actDef.id, actTitle: actDef.title });
+      }
+    },
+    getEngine(id) { return engines.get(id); },
+    getActs() { return acts; },
+    getStages() { return flatStages; }
+  };
+
+  /* ---------- LAYER 2: APPLICATION USE CASES ---------- */
+  function createUseCases(repo) {
+    let saved = repo.load();
+    let stageIdx = 0;
+    let phase = 'lesson'; // 'lesson' | 'play'
+    let langMode = 'orig';
+    let reviewMode = false;
+    let activeSheet = null;
+    let debriefTab = 'all';
+    let stageFilter = 'all';
+    let confirmReset = false;
+    let st = null;
+    const listeners = new Set();
+
+    function getStage() { return flatStages[stageIdx]; }
+    function getEngine() { return engines.get(getStage().engine); }
+
+    function shuffleIndices(len) {
+      const arr = Array.from({ length: len }, (_, i) => i);
+      for (let i = arr.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [arr[i], arr[j]] = [arr[j], arr[i]];
+      }
+      return arr;
+    }
+
+    function initCurrentStage(startPhase) {
+      const stage = getStage();
+      const eng = getEngine();
+      phase = startPhase || (reviewMode ? 'play' : (stage.lesson ? 'lesson' : 'play'));
+      const qLen = stage.quiz?.opts?.length || 0;
+      const cLen = stage.config?.choices?.length || 0;
+      st = {
+        hintLevel: 0,
+        hintPulse: false,
+        feedback: null,
+        solved: false,
+        quizAnswer: null,
+        quizWrong: [],
+        quizFeedback: null,
+        quizOrder: shuffleIndices(qLen),
+        choiceOrder: shuffleIndices(cLen),
+        board: eng ? eng.initState(stage) : {}
+      };
+    }
+
+    function notify() {
+      const snap = {
+        stageIdx, stage: getStage(), phase, st, saved, langMode, reviewMode,
+        activeSheet, debriefTab, stageFilter, confirmReset
+      };
+      for (const fn of listeners) fn(snap);
+    }
+
+    function resolveMistakeNote(s, res) {
+      if (res.mistakeCode && s.mistakeNotes && s.mistakeNotes[res.mistakeCode]) {
+        return s.mistakeNotes[res.mistakeCode];
+      }
+      return s.debrief?.caution || '조건과 반례를 다시 점검해 보세요.';
+    }
+
+    function recordResult(ok, res) {
+      const s = getStage();
+      saved.attempts = saved.attempts || {};
+      const prevCleared = saved.cleared[s.id];
+      const prevAttempt = saved.attempts[s.id] || { wrongCount: 0, lastMistake: '' };
+
+      if (ok) {
+        const stars = Math.max(prevCleared?.stars || 0, prevCleared?.quizDone ? 3 : (st.hintLevel <= 2 ? 2 : 1));
+        const baseLevel = prevCleared?.srsLevel ?? 0;
+        const nextLevel = reviewMode ? Math.min(baseLevel + 1, 3) : baseLevel;
+        saved.cleared[s.id] = {
+          stars,
+          quizDone: Boolean(prevCleared?.quizDone),
+          note: res.note || prevCleared?.note || '',
+          wrongCount: (prevCleared?.wrongCount || 0) + (prevAttempt.wrongCount || 0),
+          lastMistake: prevCleared?.lastMistake || '',
+          srsLevel: nextLevel,
+          nextReview: SRSEngine.nextReviewAt(nextLevel)
+        };
+        delete saved.attempts[s.id];
+      } else {
+        const noteText = resolveMistakeNote(s, res);
+        if (prevCleared && (prevCleared.stars || 0) >= 1) {
+          saved.cleared[s.id] = {
+            ...prevCleared,
+            wrongCount: (prevCleared.wrongCount || 0) + 1,
+            lastMistake: noteText,
+            srsLevel: 0,
+            nextReview: Date.now()
+          };
+        } else {
+          saved.attempts[s.id] = {
+            wrongCount: (prevAttempt.wrongCount || 0) + 1,
+            lastMistake: noteText
+          };
+        }
+      }
+      repo.save(saved);
+    }
+
+    return {
+      boot() {
+        if (flatStages.length > 0) initCurrentStage();
+        notify();
+      },
+      subscribe(fn) { listeners.add(fn); if (st) notify(); },
+      selectStage(idx, isReview = false) {
+        if (idx < 0 || idx >= flatStages.length) return;
+        stageIdx = idx;
+        reviewMode = isReview;
+        activeSheet = null;
+        confirmReset = false;
+        initCurrentStage();
+        notify();
+      },
+      setPhase(p) {
+        if (p === 'lesson' && !getStage().lesson) return;
+        phase = p;
+        notify();
+      },
+      prevStage() { this.selectStage(stageIdx - 1, false); },
+      nextStage() { this.selectStage(stageIdx + 1, false); },
+      toggleLang() { langMode = langMode === 'orig' ? 'easy' : 'orig'; notify(); },
+      resetBoard() { const keep = st ? st.hintLevel : 0; initCurrentStage(phase); st.hintLevel = keep; notify(); },
+      openSheet(name) { activeSheet = name; confirmReset = false; notify(); },
+      closeSheet() { activeSheet = null; confirmReset = false; notify(); },
+      setDebriefTab(t) { debriefTab = t; notify(); },
+      setStageFilter(f) { stageFilter = f; notify(); },
+
+      dispatchEngineAction(action, dataset) {
+        const eng = getEngine();
+        if (!eng) return;
+        const changed = eng.handleAction(action, dataset, getStage(), st.board);
+        if (changed) {
+          st.hintPulse = false;
+          st.feedback = null;
+          st.solved = false;
+          notify();
+        }
+      },
+
+      primaryAction() {
+        if (phase === 'lesson') {
+          phase = 'play';
+          notify();
+          return;
+        }
+        if (st.solved) {
+          if (stageIdx < flatStages.length - 1) this.nextStage();
+          else this.openSheet('stageSheet');
+          return;
+        }
+        const eng = getEngine();
+        if (!eng) return;
+        const res = eng.validate(getStage(), st.board, st);
+        st.feedback = { type: res.type, msg: res.msg };
+        if (res.ok) {
+          st.solved = true;
+          recordResult(true, res);
+        } else if (res.type === 'err') {
+          st.solved = false;
+          recordResult(false, res);
+        }
+        notify();
+      },
+
+      unlockHint() {
+        if (st.hintLevel >= 4) return;
+        st.hintLevel++;
+        if (st.hintLevel === 2) st.hintPulse = true;
+        if (st.hintLevel === 4) {
+          st.hintPulse = false;
+          const eng = getEngine();
+          if (eng && eng.applyStep4Hint) eng.applyStep4Hint(getStage(), st.board, st);
+        }
+        notify();
+      },
+
+      answerQuiz(idx) {
+        const s = getStage();
+        const prevCleared = saved.cleared[s.id];
+        if (!prevCleared || (prevCleared.stars || 0) < 1) return;
+        if (prevCleared.quizDone) return;
+        if (idx === s.quiz.ans) {
+          st.quizAnswer = idx;
+          const nextLevel = Math.min((prevCleared.srsLevel || 0) + 1, 3);
+          saved.cleared[s.id] = {
+            ...prevCleared,
+            stars: 3,
+            quizDone: true,
+            srsLevel: nextLevel,
+            nextReview: SRSEngine.nextReviewAt(nextLevel)
+          };
+          repo.save(saved);
+          st.quizFeedback = { type: 'ok', msg: '★★★ 3별 마스터리 달성! 해설 도감에 영구 기록되었습니다.' };
+        } else {
+          if (!st.quizWrong.includes(idx)) st.quizWrong.push(idx);
+          st.quizFeedback = { type: 'warn', msg: '다시 생각해 보세요.' };
+        }
+        notify();
+      },
+
+      requestResetAll() {
+        if (!confirmReset) { confirmReset = true; notify(); return; }
+        saved = { version: 2, cleared: {}, attempts: {} };
+        repo.save(saved);
+        confirmReset = false;
+        activeSheet = null;
+        initCurrentStage();
+        notify();
+      }
+    };
+  }
+
+  /* ---------- LAYER 3: ADAPTERS & PRESENTER ---------- */
+  const repo = {
+    KEY: 'pinter_set_theory_v2_4',
+    load() {
+      try {
+        const r = localStorage.getItem(this.KEY);
+        if (r) {
+          const parsed = JSON.parse(r);
+          const cleared = parsed.cleared || {};
+          const attempts = parsed.attempts || {};
+          if (!parsed.version || parsed.version < 2) {
+            const migratedCleared = {};
+            for (const [sid, rec] of Object.entries(cleared)) {
+              if (!rec || ((rec.stars || 0) === 0 && !rec.quizDone)) {
+                attempts[sid] = {
+                  wrongCount: rec?.wrongCount || 1,
+                  lastMistake: rec?.lastMistake || ''
+                };
+              } else {
+                migratedCleared[sid] = rec;
+              }
+            }
+            const migrated = { version: 2, cleared: migratedCleared, attempts };
+            this.save(migrated);
+            return migrated;
+          }
+          return { version: 2, cleared, attempts };
+        }
+      } catch (e) {}
+      return { version: 2, cleared: {}, attempts: {} };
+    },
+    save(data) {
+      try {
+        localStorage.setItem(this.KEY, JSON.stringify({
+          version: 2,
+          cleared: data.cleared || {},
+          attempts: data.attempts || {}
+        }));
+      } catch (e) {}
+    }
+  };
+
+  function esc(str) {
+    return String(str ?? '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
+  function decorateSymbols(text) {
+    const out = text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    const keys = Object.keys(Glossary).sort((x, y) => y.length - x.length);
+    const re = new RegExp(keys.map(k => k.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|'), 'g');
+    return out.replace(re, k => `<span class="sym" data-action="tap-sym" data-sym="${k}">${k}</span>`);
+  }
+
+  /* ---------- LAYER 4: UI RENDERER ---------- */
+  function renderLessonPane(stage) {
+    const ls = stage.lesson;
+    if (!ls) return '';
+    const badgeCls = i => i === 1 ? 'def' : (i === 2 ? 'ex' : '');
+    return `
+      <div class="lesson-hero">
+        <div class="lesson-hero-tag">${stage.chapter} · ${stage.axiomTag}</div>
+        <h2 class="lesson-hero-title">${stage.label} ${stage.shortTitle}</h2>
+        <p class="lesson-hero-sub">${ls.subtitle}</p>
+      </div>
+      ${ls.cards.map((c, i) => `
+        <article class="lesson-card">
+          <span class="lesson-badge ${badgeCls(i)}">${c.badge}</span>
+          <h3 class="lesson-heading">${c.heading}</h3>
+          ${c.formula ? `<div class="lesson-formula">${decorateSymbols(c.formula)}</div>` : ''}
+          <p class="lesson-body">${decorateSymbols(c.body)}</p>
+        </article>
+      `).join('')}
+      <div class="lesson-tip">💡 파란 점선 기호·용어를 탭하면 뜻풀이가 뜹니다. 다 읽었으면 아래 버튼으로 이해를 확인해 보세요!</div>
+    `;
+  }
+
+  const ProgressPolicy = {
+    isCleared(rec) { return Boolean(rec && (rec.stars || 0) >= 1); },
+    summarize(saved) {
+      const entries = Object.values(saved.cleared || {}).filter(r => this.isCleared(r));
+      const totalStars = entries.reduce((a, r) => a + (r.stars || 0), 0);
+      const dueList = flatStages
+        .map((s, idx) => ({ s, idx, rec: (saved.cleared || {})[s.id] }))
+        .filter(x => this.isCleared(x.rec) && SRSEngine.isDue(x.rec));
+      const actStats = [];
+      let cursor = 0;
+      for (const act of acts) {
+        const items = act.stages.map(s => {
+          const idx = cursor++;
+          const rec = (saved.cleared || {})[s.id];
+          return { s, idx, rec: this.isCleared(rec) ? rec : null };
+        });
+        const clearedCount = items.filter(x => x.rec).length;
+        const stars = items.reduce((a, x) => a + (x.rec ? x.rec.stars : 0), 0);
+        actStats.push({ act, items, clearedCount, total: items.length, stars, maxStars: items.length * 3 });
+      }
+      return { clearedCount: entries.length, totalStars, maxStars: flatStages.length * 3, dueList, actStats };
+    }
+  };
+
+  let lastLessonKey = null;
+  function render(snap) {
+    const { stageIdx, stage, phase, st, saved, langMode, reviewMode, activeSheet, debriefTab, stageFilter, confirmReset } = snap;
+    if (!stage) return;
+    const eng = engines.get(stage.engine);
+    const summary = ProgressPolicy.summarize(saved);
+    const { totalStars, dueList } = summary;
+    const clearedRec = ProgressPolicy.isCleared(saved.cleared[stage.id]) ? saved.cleared[stage.id] : null;
+
+    document.getElementById('stageBadge').textContent = stage.label;
+    document.getElementById('stageShortTitle').textContent = (reviewMode ? '[복습] ' : '') + stage.shortTitle;
+
+    const dueBadge = document.getElementById('dueBadge');
+    if (dueList.length > 0) { dueBadge.style.display = 'inline'; dueBadge.textContent = dueList.length; }
+    else { dueBadge.style.display = 'none'; }
+
+    // Phase tabs
+    const tabLesson = document.getElementById('tabLesson');
+    const tabPlay = document.getElementById('tabPlay');
+    tabLesson.className = 'phase-tab' + (phase === 'lesson' ? ' active-lesson' : '');
+    tabPlay.className = 'phase-tab' + (phase === 'play' ? ' active-play' : '');
+    tabLesson.disabled = !stage.lesson;
+
+    const lessonPane = document.getElementById('lessonPane');
+    const problemStrip = document.getElementById('problemStrip');
+    const playWorkspace = document.getElementById('playWorkspace');
+
+    if (phase === 'lesson') {
+      lessonPane.classList.remove('hidden');
+      problemStrip.classList.add('hidden');
+      playWorkspace.classList.add('hidden');
+      const lessonKey = `${stageIdx}:lesson`;
+      if (lastLessonKey !== lessonKey) {
+        lessonPane.innerHTML = renderLessonPane(stage);
+        lessonPane.scrollTop = 0;
+        lastLessonKey = lessonKey;
+      }
+    } else {
+      lessonPane.classList.add('hidden');
+      problemStrip.classList.remove('hidden');
+      playWorkspace.classList.remove('hidden');
+
+      const pCopy = document.getElementById('problemCopy');
+      pCopy.innerHTML = langMode === 'orig' ? decorateSymbols(stage.orig) : `💡 ${stage.easy}`;
+      pCopy.classList.toggle('easy-mode', langMode === 'easy');
+      document.getElementById('langToggleBtn').textContent = langMode === 'orig' ? '쉬운말' : '원문';
+
+      document.getElementById('visualPane').innerHTML = eng ? eng.renderVisual(stage, st.board) : '';
+      document.getElementById('statusStrip').innerHTML = eng ? eng.renderStatus(stage, st.board) : '';
+
+      let deckHtml = '';
+      if (st.feedback) {
+        deckHtml += `<div class="toast ${st.feedback.type}">${st.feedback.msg}</div>`;
+      }
+      if (clearedRec) {
+        deckHtml += `
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px;">
+            <button class="small-btn primary" style="height:36px;" data-action="open-sheet" data-sheet="debriefSheet">📘 4단 해설 카드</button>
+            <button class="small-btn" style="height:36px; border-color:var(--accent); color:#ddd6fe;" data-action="open-sheet" data-sheet="quizSheet">
+              ⭐ 3별 퀴즈 ${clearedRec.quizDone ? '✓' : ''}
+            </button>
+          </div>`;
+      }
+      if (eng) {
+        deckHtml += eng.renderControls(stage, st.board, { hintPulse: st.hintPulse, reviewMode }, st);
+      }
+      document.getElementById('thumbDeck').innerHTML = deckHtml;
+    }
+
+    // Bottom bar
+    document.getElementById('prevStageBtn').disabled = stageIdx === 0;
+    document.getElementById('nextStageBtn').disabled = stageIdx === flatStages.length - 1;
+
+    const hintFab = document.getElementById('hintFabBtn');
+    const ctaBtn = document.getElementById('primaryCtaBtn');
+
+    if (phase === 'lesson') {
+      hintFab.dataset.sheet = 'dictSheet';
+      document.getElementById('hintIconLabel').textContent = '📖용어';
+      document.getElementById('hintBadgeText').textContent = '사전';
+      ctaBtn.textContent = '🎮 이해 확인 게임 시작!';
+      ctaBtn.className = 'cta-btn success';
+    } else {
+      hintFab.dataset.sheet = 'hintSheet';
+      document.getElementById('hintIconLabel').textContent = '💡힌트';
+      document.getElementById('hintBadgeText').textContent = `${st.hintLevel}/4`;
+      if (st.solved) {
+        ctaBtn.textContent = stageIdx < flatStages.length - 1 ? '다음 스테이지 ▶' : '스테이지 목록 보기';
+        ctaBtn.className = 'cta-btn success';
+      } else {
+        const cta = eng && eng.getCta ? eng.getCta(stage, st.board) : { text: '✅ 정답 검증하기', style: '' };
+        ctaBtn.textContent = cta.text;
+        ctaBtn.className = `cta-btn ${cta.style || ''}`;
+      }
+    }
+
+    renderSheet(snap, summary, clearedRec);
+  }
+
+  function renderLinkDiagram(stage) {
+    const links = stage.debrief && stage.debrief.links;
+    if (!links || !links.length) return '';
+    const W = 320;
+    const H = 148;
+    const defs = `
+      <defs>
+        <marker id="arr-link" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+          <path d="M 0 1 L 10 5 L 0 9 z" fill="#a78bfa"/>
+        </marker>
+      </defs>`;
+    const curBox = `
+      <rect x="44" y="8" width="${W - 88}" height="32" rx="9" fill="#1e293b" stroke="#38bdf8" stroke-width="2"/>
+      <text x="${W/2}" y="28" text-anchor="middle" fill="#e0f2fe" font-size="11" font-weight="800">현재: ${esc(stage.label)} ${esc(stage.shortTitle)}</text>`;
+
+    const count = links.length;
+    const colGap = 12;
+    const boxW = count === 1 ? W - 40 : (W - 24 - colGap * (count - 1)) / count;
+    const boxY = 82;
+    const boxH = 54;
+
+    let bodySvg = '';
+    links.forEach((lk, idx) => {
+      const bx = count === 1 ? 20 : 12 + idx * (boxW + colGap);
+      const cx = bx + boxW / 2;
+      const sx = count === 1 ? W / 2 : W / 2 + (idx - (count - 1) / 2) * 56;
+      const my = (40 + boxY) / 2;
+      const rel = esc(lk.rel || '이어짐');
+      const target = esc(lk.target);
+      const note = esc(lk.note);
+      bodySvg += `
+        <path d="M ${sx} 40 L ${sx} ${my - 4} L ${cx} ${my - 4} L ${cx} ${boxY - 4}" fill="none" stroke="#a78bfa" stroke-width="1.6" stroke-dasharray="3 2" marker-end="url(#arr-link)"/>
+        <rect x="${cx - 34}" y="${my - 11}" width="68" height="15" rx="5" fill="#0f172a" stroke="#475569" stroke-width="0.9"/>
+        <text x="${cx}" y="${my - 0.5}" text-anchor="middle" fill="#fde68a" font-size="8.5" font-weight="800">${rel}</text>
+        <rect x="${bx}" y="${boxY}" width="${boxW}" height="${boxH}" rx="9" fill="#141e33" stroke="#a78bfa" stroke-width="1.4"/>
+        <text x="${cx}" y="${boxY + 21}" text-anchor="middle" fill="#ddd6fe" font-size="9.5" font-weight="800">${target}</text>
+        <text x="${cx}" y="${boxY + 37}" text-anchor="middle" fill="#94a3b8" font-size="8.2">${note}</text>`;
+    });
+
+    return `
+      <div class="link-map-box">
+        <div class="link-map-caption"><span>🗺️ 개념 연결지도</span><span>재학습 인출 경로</span></div>
+        <svg class="link-map-svg" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid meet">${defs}${curBox}${bodySvg}</svg>
+      </div>`;
+  }
+
+  function renderSheet(snap, summary, clearedRec) {
+    const { dueList, totalStars, maxStars, clearedCount, actStats } = summary;
+    const { activeSheet, stage, st, saved, reviewMode, debriefTab, confirmReset } = snap;
+    const bd = document.getElementById('sheetBackdrop');
+    if (!activeSheet) { bd.classList.remove('open'); return; }
+    bd.classList.add('open');
+    const titleEl = document.getElementById('sheetTitle');
+    const bodyEl = document.getElementById('sheetBody');
+
+    if (activeSheet === 'stageSheet') {
+      const curActId = stage.actId;
+      const filter = snap.stageFilter || 'all';
+      titleEl.textContent = `🗺️ 전체 챕터 (★ ${totalStars}/${maxStars})`;
+      const filterChips = `
+        <div class="chapter-filter-row" style="position:sticky; top:0; z-index:5; background:var(--bg-panel); padding:6px 0 8px; border-bottom:1px solid var(--border);">
+          <button class="filter-chip ${filter==='all'?'active':''}" data-action="stage-filter" data-filter="all">전체</button>
+          ${actStats.map(st => `
+            <button class="filter-chip ${filter===st.act.id?'active':''}" data-action="stage-filter" data-filter="${st.act.id}">
+              ${st.act.id.toUpperCase()} ${st.act.id===curActId?'●':''} (${st.clearedCount}/${st.total})
+            </button>
+          `).join('')}
+        </div>`;
+      const orderedActs = actStats.slice().sort((a, b) => (a.act.id === curActId ? -1 : b.act.id === curActId ? 1 : 0));
+      const visibleActs = filter === 'all' ? orderedActs : orderedActs.filter(x => x.act.id === filter);
+      bodyEl.innerHTML = filterChips + visibleActs.map(st => {
+        const isCurAct = st.act.id === curActId;
+        const pills = st.items.map(({ s, idx, rec }) => {
+          const stTxt = rec ? '★'.repeat(rec.stars) + '☆'.repeat(3 - rec.stars) : '미완료';
+          return `
+            <button class="map-pill ${idx === snap.stageIdx ? 'active' : ''} ${rec ? 'cleared' : ''}" data-action="select-stage" data-idx="${idx}">
+              <span>${esc(s.label)}</span>
+              <span style="font-size:9.5px; color:${rec ? '#fbbf24' : '#94a3b8'};">${stTxt}</span>
+            </button>`;
+        }).join('');
+        return `
+          <div class="stage-map-group ${isCurAct ? 'current-act' : ''}">
+            <div style="font-size:13px; font-weight:800; color:var(--primary); display:flex; justify-content:space-between; align-items:center;">
+              <span>${esc(st.act.title)} ${isCurAct ? '<span style="font-size:10px; background:var(--primary); color:#0b1120; padding:1px 6px; border-radius:99px; margin-left:4px;">현재 챕터</span>' : ''}</span>
+              <span style="font-size:11px; color:var(--warn);">★${st.stars}/${st.maxStars}</span>
+            </div>
+            <div style="font-size:11px; color:var(--text-muted); margin-top:2px;">${esc(st.act.sub)}</div>
+            <div class="stage-map-pills">${pills}</div>
+          </div>`;
+      }).join('') + `
+        <button class="opt-btn" data-action="reset-all" style="text-align:center; color:#fca5a5; border-color:rgba(248,113,113,0.45);">
+          ${confirmReset ? '⚠️ 한 번 더 누르면 모든 기록이 초기화됩니다' : '🔄 전체 진행도 초기화'}
+        </button>`;
+    } else if (activeSheet === 'hintSheet') {
+      titleEl.textContent = `🪜 4단계 사다리 힌트 (${st.hintLevel}/4)`;
+      const labels = ['💡 1단계: 직관 비유', '🔦 2단계: 시각 포인터', '🧰 3단계: 공리·정리 호출', '🔑 4단계: 첫 단추 배치'];
+      let metaNote = '';
+      if (reviewMode && clearedRec && clearedRec.lastMistake) {
+        metaNote = `<div class="toast warn">🔁 <strong>재학습 메타인지 알림:</strong> 지난 오답 기록 — "${clearedRec.lastMistake}"</div>`;
+      }
+      bodyEl.innerHTML = metaNote +
+        (st.hintLevel === 0 ? '<div style="font-size:12.5px; color:var(--text-muted);">막히는 순간에만 한 단계씩 열어보세요. 2단계 이하로 풀면 ★★ 이상을 받습니다!</div>' : '') +
+        stage.hints.slice(0, st.hintLevel).map((h, i) => `
+          <div class="hint-card"><strong>[${labels[i]}]</strong><br>${h}</div>
+        `).join('') +
+        `<button class="cta-btn" style="width:100%;" data-action="unlock-hint" ${st.hintLevel >= 4 ? 'disabled' : ''}>
+          ${st.hintLevel < 4 ? labels[st.hintLevel] + ' 열기' : '모든 힌트가 열렸습니다'}
+        </button>`;
+    } else if (activeSheet === 'debriefSheet') {
+      titleEl.textContent = `📘 4단 심화 해설 — ${stage.label} ${stage.shortTitle}`;
+      const d = stage.debrief;
+      const tabs = [
+        { id: 'all', label: '전체보기' },
+        { id: 'why', label: '1.직관' },
+        { id: 'how', label: '2.증명' },
+        { id: 'caution', label: '3.반례' },
+        { id: 'next', label: '4.연결' }
+      ];
+      const show = k => debriefTab === 'all' || debriefTab === k;
+      const whyHtml = show('why') ? `
+        <div class="debrief-section">
+          <div class="debrief-sec-title"><span style="color:var(--primary);">💡 1. 핵심 직관 & 동기 (Why)</span><span style="font-size:10.5px; color:var(--text-muted);">${stage.axiomTag}</span></div>
+          <div style="font-size:13px; line-height:1.58;">${decorateSymbols(d.why)}</div>
+          ${d.example ? `<div class="debrief-callout"><strong>📌 구체 예시:</strong> ${decorateSymbols(d.example)}</div>` : ''}
+        </div>` : '';
+      const howHtml = show('how') ? `
+        <div class="debrief-section how">
+          <div class="debrief-sec-title"><span style="color:var(--success);">🧩 2. 단계별 증명·풀이 해부 (How)</span></div>
+          ${d.how.map((line, i) => `
+            <div class="debrief-step"><span class="debrief-step-num">STEP ${i + 1}</span>${decorateSymbols(line)}</div>
+          `).join('')}
+          ${d.takeaway ? `<div class="debrief-callout"><strong>🎯 재학습 체크포인트:</strong> ${decorateSymbols(d.takeaway)}</div>` : ''}
+        </div>` : '';
+      const cautionHtml = show('caution') ? `
+        <div class="debrief-section caution">
+          <div class="debrief-sec-title"><span style="color:var(--danger);">⚠️ 3. 흔한 착각 & 반례 (Caution)</span></div>
+          <div style="font-size:13px; line-height:1.58;">${decorateSymbols(d.caution)}</div>
+        </div>` : '';
+      const nextHtml = show('next') ? `
+        <div class="debrief-section next">
+          <div class="debrief-sec-title"><span style="color:var(--accent);">🔗 4. 교재 전체 연결고리 (Next)</span></div>
+          <div style="font-size:13px; line-height:1.58;">${decorateSymbols(d.next)}</div>
+          ${renderLinkDiagram(stage)}
+        </div>` : '';
+
+      bodyEl.innerHTML = `
+        <div class="tab-row">
+          ${tabs.map(t => `<button class="tab-btn ${debriefTab === t.id ? 'active' : ''}" data-action="debrief-tab" data-tab="${t.id}">${t.label}</button>`).join('')}
+        </div>
+        ${whyHtml}${howHtml}${cautionHtml}${nextHtml}`;
+    } else if (activeSheet === 'reviewSheet') {
+      titleEl.textContent = `🔁 SRS 복습 덱 (대기 ${dueList.length}개)`;
+      bodyEl.innerHTML = dueList.length === 0
+        ? '<div class="toast ok">🎉 지금 복습할 문항이 없습니다! 복습 모드로 진입하면 이론을 건너뛰고 바로 게임으로 기억을 점검합니다.</div>'
+        : dueList.map(x => `
+            <button class="opt-btn" data-action="select-review" data-idx="${x.idx}" style="display:flex; justify-content:space-between; align-items:center;">
+              <span><strong>${x.s.label}</strong> ${x.s.shortTitle} <small style="color:var(--text-muted);">(오답 ${x.rec.wrongCount || 0}회)</small></span>
+              <span style="color:var(--primary);">복습 ▸</span>
+            </button>`).join('');
+    } else if (activeSheet === 'dictSheet') {
+      titleEl.textContent = '📖 핀터 집합론 기호·용어 사전';
+      bodyEl.innerHTML = Object.entries(Glossary).map(([k, v]) => `
+        <div class="codex-item" style="border-left-color:var(--primary);">
+          <div style="font-size:14.5px; font-weight:800; color:var(--primary);">${k}</div>
+          <div style="font-size:12.5px; color:#cbd5e1;">${v}</div>
+        </div>`).join('');
+    } else if (activeSheet === 'codexSheet') {
+      titleEl.textContent = `🗂️ 도감 · 챕터 해금 (${clearedCount}/${flatStages.length} · ★${totalStars})`;
+      bodyEl.innerHTML = actStats.map(st => {
+        const pct = st.total ? Math.round((st.clearedCount / st.total) * 100) : 0;
+        const rows = st.items.map(({ s, idx, rec }) => `
+          <button class="opt-btn ${rec ? 'right' : ''}" style="min-height:38px; padding:7px 9px; margin-top:5px; display:flex; justify-content:space-between; align-items:center;" data-action="select-stage" data-idx="${idx}">
+            <span><strong>${esc(s.label)}</strong> ${esc(s.shortTitle)}</span>
+            <span style="font-size:11px; color:${rec ? '#fbbf24' : '#94a3b8'};">${rec ? '★'.repeat(rec.stars) : '🔒 이동 ▸'}</span>
+          </button>`).join('');
+        return `
+          <div class="codex-act-card">
+            <div style="display:flex; justify-content:space-between; font-size:12.5px; font-weight:800;">
+              <span style="color:var(--primary);">${esc(st.act.title)}</span>
+              <span style="color:#6ee7b7;">${st.clearedCount}/${st.total} (${pct}%)</span>
+            </div>
+            <div class="codex-bar-bg"><div class="codex-bar-fill" style="width:${pct}%"></div></div>
+            ${rows}
+          </div>`;
+      }).join('');
+    } else if (activeSheet === 'quizSheet' && stage.quiz && clearedRec) {
+      const qDone = clearedRec.quizDone;
+      const order = st.quizOrder && st.quizOrder.length === stage.quiz.opts.length
+        ? st.quizOrder
+        : stage.quiz.opts.map((_, i) => i);
+      titleEl.textContent = `⭐ 3별 마스터리 퀴즈 ${qDone ? '(★★★)' : ''}`;
+      const statusBanner = qDone
+        ? `<div class="toast ok" style="margin-bottom:8px;">★★★ 3별 마스터리 달성! 해설 도감에 영구 기록되었습니다.</div>`
+        : (st.quizFeedback ? `<div class="toast ${st.quizFeedback.type}" style="margin-bottom:8px;">${esc(st.quizFeedback.msg)}</div>` : '');
+      bodyEl.innerHTML = statusBanner + `
+        <div style="font-size:13.5px; font-weight:700; margin-bottom:6px;">${esc(stage.quiz.q)}</div>
+        ${order.map(origIdx => {
+          const o = stage.quiz.opts[origIdx];
+          let cls = 'opt-btn';
+          let dis = '';
+          if (qDone) {
+            if (origIdx === stage.quiz.ans) cls += ' right';
+            dis = 'disabled';
+          } else if (st.quizWrong.includes(origIdx)) {
+            cls += ' wrong';
+            dis = 'disabled';
+          }
+          return `<button class="${cls}" data-action="answer-quiz" data-idx="${origIdx}" ${dis}>${esc(o)}</button>`;
+        }).join('')}`;
+    }
+  }
+
+  /* ---------- BOOTSTRAP & EVENT ROUTER ---------- */
+  const useCases = createUseCases(repo);
+  useCases.subscribe(render);
+
+  const symToast = document.getElementById('symToast');
+  let symTimer = null;
+  function showSymToast(sym) {
+    const desc = Glossary[sym];
+    if (!desc) return;
+    symToast.innerHTML = `<strong style="color:var(--primary);">${sym}</strong> : ${desc}`;
+    symToast.classList.add('open');
+    clearTimeout(symTimer);
+    symTimer = setTimeout(() => symToast.classList.remove('open'), 4200);
+  }
+
+  document.addEventListener('click', e => {
+    const engEl = e.target.closest('[data-engine-action]');
+    if (engEl) {
+      useCases.dispatchEngineAction(engEl.dataset.engineAction, engEl.dataset);
+      return;
+    }
+    const el = e.target.closest('[data-action]');
+    if (!el) { symToast.classList.remove('open'); return; }
+    const act = el.dataset.action;
+    if (act === 'close-sheet-backdrop' && e.target !== el) return;
+
+    switch (act) {
+      case 'open-sheet': useCases.openSheet(el.dataset.sheet); break;
+      case 'close-sheet':
+      case 'close-sheet-backdrop': useCases.closeSheet(); break;
+      case 'select-stage': useCases.selectStage(Number(el.dataset.idx), false); break;
+      case 'select-review': useCases.selectStage(Number(el.dataset.idx), true); break;
+      case 'set-phase': useCases.setPhase(el.dataset.phase); break;
+      case 'prev-stage': useCases.prevStage(); break;
+      case 'next-stage': useCases.nextStage(); break;
+      case 'toggle-lang': useCases.toggleLang(); break;
+      case 'reset-board': useCases.resetBoard(); break;
+      case 'primary-cta': useCases.primaryAction(); break;
+      case 'unlock-hint': useCases.unlockHint(); break;
+      case 'debrief-tab': useCases.setDebriefTab(el.dataset.tab); break;
+      case 'stage-filter': useCases.setStageFilter(el.dataset.filter); break;
+      case 'answer-quiz': useCases.answerQuiz(Number(el.dataset.idx)); break;
+      case 'reset-all': useCases.requestResetAll(); break;
+      case 'tap-sym': showSymToast(el.dataset.sym); break;
+      case 'close-sym-toast': symToast.classList.remove('open'); break;
+    }
+  });
+
+  window.AppRegistry = AppRegistry;
+  // Shared Domain/Adapter Utilities (Single Source of Truth)
+  window.PinterCore = {
+    useCases,
+    Utils: { esc, decorateSymbols },
+    boot: () => useCases.boot()
+  };
+})();
+</script>
+
+<!-- =========================================================================
+     PLUGIN: ACT 1 (Ch.0 ~ Ch.1) — Engines 1, 2, 7 + 10 Stages with Lessons
+     ========================================================================= -->
+<script>
+(() => {
+  'use strict';
+  const esc = window.PinterCore.Utils.esc;
+
+  /* ---------- ENGINE 1: LOGIC TRUTH TABLE ---------- */
+  AppRegistry.registerEngine('logic_table', {
+    initState(stage) {
+      const n = stage.config.rows.length;
+      return {
+        answers: Array(n).fill(null),
+        answers2: stage.config.targetLabel2 ? Array(n).fill(null) : null,
+        sameVerdict: null
+      };
+    },
+    renderVisual(stage, st) {
+      const cfg = stage.config;
+      const has2 = Boolean(cfg.targetLabel2);
+      const rowsHtml = cfg.rows.map((r, i) => {
+        const val = st.answers[i];
+        const val2 = has2 ? st.answers2[i] : null;
+        return `
+          <tr>
+            <td><strong>${r.p ? 'T' : 'F'}</strong></td>
+            <td><strong>${r.q ? 'T' : 'F'}</strong></td>
+            ${r.mid !== undefined ? `<td style="color:#94a3b8;">${r.mid ? 'T' : 'F'}</td>` : ''}
+            <td>
+              <button class="tt-btn ${val === true ? 't' : (val === false ? 'f' : '')}"
+                      data-engine-action="toggle-row" data-idx="${i}" data-col="1">
+                ${val === null ? '?' : (val ? 'T' : 'F')}
+              </button>
+            </td>
+            ${has2 ? `<td>
+              <button class="tt-btn ${val2 === true ? 't' : (val2 === false ? 'f' : '')}"
+                      data-engine-action="toggle-row" data-idx="${i}" data-col="2">
+                ${val2 === null ? '?' : (val2 ? 'T' : 'F')}
+              </button>
+            </td>` : ''}
+          </tr>`;
+      }).join('');
+      return `
+        <table class="tt-table">
+          <thead><tr><th>P</th><th>Q</th>${cfg.midLabel ? `<th>${cfg.midLabel}</th>` : ''}<th>${cfg.targetLabel}</th>${has2 ? `<th>${cfg.targetLabel2}</th>` : ''}</tr></thead>
+          <tbody>${rowsHtml}</tbody>
+        </table>`;
+    },
+    renderStatus(stage, st) {
+      const has2 = Boolean(stage.config.targetLabel2);
+      const f1 = st.answers.filter(x => x !== null).length;
+      const f2 = has2 ? st.answers2.filter(x => x !== null).length : st.answers.length;
+      const total = has2 ? st.answers.length * 2 : st.answers.length;
+      return `<span style="color:var(--primary);">⚡ 진리표: ${f1 + f2} / ${total}칸</span>
+              <span style="color:var(--text-muted); font-size:11px;">표의 셀을 직접 탭해 T/F 전환</span>`;
+    },
+    renderControls(stage, st, ctx) {
+      const cfg = stage.config;
+      const has2 = Boolean(cfg.targetLabel2);
+      let html = `
+        <div class="card tt-mobile-card ${ctx.hintPulse ? 'hint-highlight' : ''}">
+          <div class="card-head"><span>🎛️ 한 손 진리표 스위치</span></div>
+          <div class="opt-stack">
+            ${cfg.rows.map((r, i) => {
+              const v = st.answers[i];
+              return `
+                <button class="opt-btn ${v === true ? 'right' : (v === false ? 'wrong' : '')}"
+                        data-engine-action="toggle-row" data-idx="${i}" data-col="1"
+                        style="display:flex; justify-content:space-between; align-items:center;">
+                  <span>행 ${i + 1}: P=${r.p?'T':'F'}, Q=${r.q?'T':'F'} (${cfg.targetLabel})</span>
+                  <strong>${v === null ? '?' : (v ? 'T' : 'F')}</strong>
+                </button>`;
+            }).join('')}
+          </div>
+        </div>`;
+      if (has2) {
+        html += `
+          <div class="card ${ctx.hintPulse ? 'hint-highlight' : ''}">
+            <div class="card-head"><span>⚖️ 두 열(${cfg.targetLabel} vs ${cfg.targetLabel2})이 모든 행에서 같은가?</span></div>
+            <div class="verdict-grid">
+              <button class="verdict-btn ${st.sameVerdict === true ? 'sel-true' : ''}" data-engine-action="same-verdict" data-val="true">⭕ 같다 (동치)</button>
+              <button class="verdict-btn ${st.sameVerdict === false ? 'sel-false' : ''}" data-engine-action="same-verdict" data-val="false">❌ 다르다</button>
+            </div>
+          </div>`;
+      }
+      return html;
+    },
+    handleAction(action, ds, stage, st) {
+      if (action === 'toggle-row') {
+        const i = Number(ds.idx);
+        const target = ds.col === '2' && st.answers2 ? st.answers2 : st.answers;
+        target[i] = target[i] === null ? true : (target[i] === true ? false : true);
+        return true;
+      }
+      if (action === 'same-verdict') {
+        st.sameVerdict = ds.val === 'true';
+        return true;
+      }
+      return false;
+    },
+    validate(stage, st, shellSt) {
+      const cfg = stage.config;
+      const has2 = Boolean(cfg.targetLabel2);
+      if (st.answers.includes(null) || (has2 && st.answers2.includes(null))) {
+        return { ok: false, type: 'warn', msg: '진리표의 모든 칸을 T 또는 F로 채워 주세요.' };
+      }
+      if (has2 && st.sameVerdict === null) {
+        return { ok: false, type: 'warn', msg: '두 열이 모든 행에서 같은지 ⭕/❌로 판정해 주세요.' };
+      }
+      let badCount = 0;
+      let firstBad = -1;
+      cfg.rows.forEach((r, i) => {
+        const ok1 = st.answers[i] === r.ans;
+        const ok2 = !has2 || st.answers2[i] === r.ans2;
+        if (!ok1 || !ok2) { badCount++; if (firstBad === -1) firstBad = i; }
+      });
+      if (has2 && st.sameVerdict !== true) {
+        return { ok: false, type: 'err', msg: '두 열의 진릿값을 비교해 보세요.', mistakeCode: 'demorgan-flip' };
+      }
+      if (badCount === 0) {
+        return { ok: true, type: 'ok', msg: '🎉 완벽합니다! 진리표의 모든 경우를 정확히 판별했습니다.' };
+      }
+      const hintLevel = shellSt?.hintLevel || 0;
+      const msg = hintLevel >= 2
+        ? `❌ ${firstBad + 1}번째 행(P=${cfg.rows[firstBad].p?'T':'F'}, Q=${cfg.rows[firstBad].q?'T':'F'})을 다시 확인해 보세요!`
+        : `${badCount}개 행이 틀렸어요. 연산 정의를 다시 떠올려 보세요.`;
+      return { ok: false, type: 'err', msg, mistakeCode: cfg.mistakeCode || 'demorgan-flip' };
+    },
+    applyStep4Hint(stage, st) {
+      st.answers[0] = stage.config.rows[0].ans;
+      st.answers[1] = stage.config.rows[1].ans;
+      if (st.answers2) {
+        st.answers2[0] = stage.config.rows[0].ans2;
+        st.answers2[1] = stage.config.rows[1].ans2;
+      }
+    },
+    getCta() { return { text: '⚡ 진리표 검증하기', style: '' }; }
+  });
+
+  /* ---------- ENGINE 2: VENN & CARTESIAN GRID ---------- */
+  function prod(a, b) { const r = []; for (const x of a) for (const y of b) r.push(`${x},${y}`); return r; }
+  function interP(p1, p2) { const s = new Set(p2); return p1.filter(k => s.has(k)); }
+  function unionP(p1, p2) { return Array.from(new Set([...p1, ...p2])); }
+  function unionA(a, b) { return Array.from(new Set([...a, ...b])).sort((x,y)=>x-y); }
+
+  AppRegistry.registerEngine('venn_grid', {
+    initState(stage) {
+      const cfg = stage.config;
+      if (cfg.mode === 'venn') return { selectedRegions: [] };
+      const initSets = JSON.parse(JSON.stringify(cfg.defaultSets));
+      return { sets: initSets, tried: [JSON.stringify(initSets)], verdict: cfg.needJudge ? null : true };
+    },
+    renderVisual(stage, st) {
+      const cfg = stage.config;
+      if (cfg.mode === 'venn') {
+        const sel = new Set(st.selectedRegions);
+        const regions = [
+          { id: 1, x: 84, y: 78, lbl: 'A만' }, { id: 2, x: 216, y: 78, lbl: 'B만' },
+          { id: 3, x: 150, y: 52, lbl: 'A∩B' }, { id: 4, x: 150, y: 158, lbl: 'C만' },
+          { id: 5, x: 108, y: 126, lbl: 'A∩C' }, { id: 6, x: 192, y: 126, lbl: 'B∩C' },
+          { id: 7, x: 150, y: 108, lbl: 'A∩B∩C' }
+        ];
+        const fillC = id => sel.has(id) ? 'rgba(52,211,153,0.45)' : 'rgba(15,23,42,0.18)';
+        const layer = (id, clips, masks) => {
+          let inner = `<rect x="0" y="0" width="300" height="190" fill="${fillC(id)}"/>`;
+          masks.forEach(m => { inner = `<g mask="url(#${m})">${inner}</g>`; });
+          clips.forEach(c => { inner = `<g clip-path="url(#${c})">${inner}</g>`; });
+          return inner;
+        };
+        return `
+          <svg viewBox="0 0 300 190" style="width:100%; max-width:320px; height:auto;">
+            <defs>
+              <clipPath id="cpA"><circle cx="115" cy="82" r="56"/></clipPath>
+              <clipPath id="cpB"><circle cx="185" cy="82" r="56"/></clipPath>
+              <clipPath id="cpC"><circle cx="150" cy="128" r="56"/></clipPath>
+              <mask id="mkNotB"><rect width="300" height="190" fill="#fff"/><circle cx="185" cy="82" r="56" fill="#000"/></mask>
+              <mask id="mkNotA"><rect width="300" height="190" fill="#fff"/><circle cx="115" cy="82" r="56" fill="#000"/></mask>
+              <mask id="mkNotC"><rect width="300" height="190" fill="#fff"/><circle cx="150" cy="128" r="56" fill="#000"/></mask>
+            </defs>
+            ${layer(1, ['cpA'], ['mkNotB', 'mkNotC'])}${layer(5, ['cpA', 'cpC'], ['mkNotB'])}
+            ${layer(2, ['cpB'], ['mkNotA', 'mkNotC'])}${layer(6, ['cpB', 'cpC'], ['mkNotA'])}
+            ${layer(4, ['cpC'], ['mkNotA', 'mkNotB'])}
+            <g clip-path="url(#cpA)"><g clip-path="url(#cpB)"><rect x="0" y="0" width="300" height="190" fill="${fillC(3)}" mask="url(#mkNotC)"/></g></g>
+            <g clip-path="url(#cpA)"><g clip-path="url(#cpB)"><g clip-path="url(#cpC)"><rect x="0" y="0" width="300" height="190" fill="${fillC(7)}"/></g></g></g>
+            <circle cx="115" cy="82" r="56" fill="none" stroke="#38bdf8" stroke-width="2"/>
+            <circle cx="185" cy="82" r="56" fill="none" stroke="#a78bfa" stroke-width="2"/>
+            <circle cx="150" cy="128" r="56" fill="none" stroke="#34d399" stroke-width="2"/>
+            <text x="54" y="32" fill="#7dd3fc" font-size="13" font-weight="800">A</text>
+            <text x="236" y="32" fill="#c4b5fd" font-size="13" font-weight="800">B</text>
+            <text x="212" y="180" fill="#6ee7b7" font-size="13" font-weight="800">C</text>
+            ${regions.map(r => `
+              <g data-engine-action="toggle-region" data-id="${r.id}" style="cursor:pointer;">
+                <circle cx="${r.x}" cy="${r.y}" r="22" fill="transparent"/>
+                <circle cx="${r.x}" cy="${r.y}" r="16" fill="${sel.has(r.id) ? '#34d399' : '#1e293b'}" stroke="${sel.has(r.id) ? '#ecfdf5' : '#64748b'}" stroke-width="2"/>
+                <text x="${r.x}" y="${r.y + 4}" text-anchor="middle" fill="${sel.has(r.id) ? '#0b1120' : '#cbd5e1'}" font-size="8.5" font-weight="900">${r.lbl}</text>
+              </g>`).join('')}
+          </svg>`;
+      }
+      const lhs = new Set(cfg.calcLHS(st.sets));
+      const rhs = new Set(cfg.calcRHS(st.sets));
+      let cells = '';
+      for (let y = 3; y >= 1; y--) {
+        cells += `<div class="axis-lbl">y=${y}</div>`;
+        for (let x = 1; x <= 3; x++) {
+          const k = `${x},${y}`;
+          const inL = lhs.has(k), inR = rhs.has(k);
+          let cls = 'tile', sub = '';
+          if (inL && inR) { cls += ' both'; sub = '<small>일치✓</small>'; }
+          else if (inL) { cls += ' lhs-only'; sub = '<small>좌변👻</small>'; }
+          else if (inR) { cls += ' rhs-only'; sub = '<small>우변👻</small>'; }
+          cells += `<div class="${cls}">(${x},${y})${sub}</div>`;
+        }
+      }
+      cells += `<div></div><div class="axis-lbl">x=1</div><div class="axis-lbl">x=2</div><div class="axis-lbl">x=3</div>`;
+      return `<div class="cart-grid">${cells}</div>`;
+    },
+    renderStatus(stage, st) {
+      const cfg = stage.config;
+      if (cfg.mode === 'venn') {
+        return `<span style="color:var(--primary);">🎨 색칠된 영역: ${st.selectedRegions.length}개</span>
+                <span style="color:var(--text-muted); font-size:11px;">위 벤 다이어그램 원을 직접 탭하세요</span>`;
+      }
+      const lhs = new Set(cfg.calcLHS(st.sets));
+      const rhs = new Set(cfg.calcRHS(st.sets));
+      let diff = 0;
+      for (const k of lhs) if (!rhs.has(k)) diff++;
+      for (const k of rhs) if (!lhs.has(k)) diff++;
+      return `<span style="color:#7dd3fc;">좌변 ${lhs.size}</span>
+              <span style="color:#fde047;">우변 ${rhs.size}</span>
+              <span style="color:${diff ? '#fca5a5' : '#6ee7b7'};">${diff ? `👻 유령 ${diff}개 (불일치!)` : '✅ 좌변 = 우변 일치'}${cfg.truth ? ` · 시도 ${st.tried?.length || 1}/3` : ''}</span>`;
+    },
+    renderControls(stage, st, ctx) {
+      const cfg = stage.config;
+      if (cfg.mode === 'venn') {
+        const labels = { 1:'A만', 2:'B만', 3:'A∩B만', 4:'C만', 5:'A∩C만', 6:'B∩C만', 7:'A∩B∩C' };
+        return `
+          <div class="card ${ctx.hintPulse ? 'hint-highlight' : ''}">
+            <div class="card-head"><span>🎨 영역 빠른 토글</span></div>
+            <div style="display:grid; grid-template-columns:repeat(4,1fr); gap:5px;">
+              ${Object.entries(labels).map(([id, lbl]) => {
+                const on = st.selectedRegions.includes(Number(id));
+                return `<button class="small-btn ${on ? 'primary' : ''}" style="height:36px;" data-engine-action="toggle-region" data-id="${id}">${lbl}</button>`;
+              }).join('')}
+            </div>
+          </div>`;
+      }
+      let html = `
+        <div class="set-grid">
+          ${cfg.sets.map(name => `
+            <div class="set-card ${ctx.hintPulse ? 'hint-highlight' : ''}">
+              <div style="display:flex; justify-content:space-between; font-size:11.5px; font-weight:800;">
+                <span>모임 ${name}</span><span style="color:var(--primary);">{${st.sets[name].join(',') || '∅'}}</span>
+              </div>
+              <div class="num-row">
+                ${[1,2,3].map(v => `<button class="num-btn ${st.sets[name].includes(v) ? 'on' : ''}" data-engine-action="toggle-set" data-set="${name}" data-val="${v}">${v}</button>`).join('')}
+              </div>
+            </div>`).join('')}
+        </div>`;
+      if (cfg.needJudge) {
+        html += `
+          <div class="verdict-grid">
+            <button class="verdict-btn ${st.verdict === true ? 'sel-true' : ''}" data-engine-action="verdict" data-val="true">⭕ 항상 참</button>
+            <button class="verdict-btn ${st.verdict === false ? 'sel-false' : ''}" data-engine-action="verdict" data-val="false">❌ 거짓 (반례)</button>
+          </div>`;
+      }
+      return html;
+    },
+    handleAction(action, ds, stage, st) {
+      if (action === 'toggle-region') {
+        const id = Number(ds.id);
+        const i = st.selectedRegions.indexOf(id);
+        if (i >= 0) st.selectedRegions.splice(i, 1);
+        else st.selectedRegions.push(id);
+        return true;
+      }
+      if (action === 'toggle-set') {
+        const arr = st.sets[ds.set];
+        const v = Number(ds.val);
+        const i = arr.indexOf(v);
+        if (i >= 0) arr.splice(i, 1);
+        else { arr.push(v); arr.sort((a,b)=>a-b); }
+        const sig = JSON.stringify(st.sets);
+        st.tried = st.tried || [];
+        if (!st.tried.includes(sig)) st.tried.push(sig);
+        return true;
+      }
+      if (action === 'verdict') { st.verdict = ds.val === 'true'; return true; }
+      return false;
+    },
+    validate(stage, st) {
+      const cfg = stage.config;
+      if (cfg.mode === 'venn') {
+        const got = st.selectedRegions.slice().sort((a,b)=>a-b).join(',');
+        const exp = cfg.targetRegions.slice().sort((a,b)=>a-b).join(',');
+        if (got === exp) return { ok: true, type: 'ok', msg: '🎉 정확합니다! 목표 모임(Class)의 영역을 완벽히 색칠했습니다.' };
+        return { ok: false, type: 'err', msg: '❌ 색칠된 영역이 다릅니다! 겹치는 영역(교집합)이 빠지거나 더 들어가지 않았는지 확인해 보세요.' };
+      }
+      if (cfg.needJudge && st.verdict === null) return { ok: false, type: 'warn', msg: '먼저 [항상 참] 또는 [거짓 (반례)]를 선택해 주세요.' };
+      if (cfg.needJudge && st.verdict !== cfg.truth) return { ok: false, type: 'err', msg: '❌ 참/거짓 판단을 다시 생각해 보세요! 위 격자판에서 유령 타일이 뜨는지 실험해 보세요.' };
+      if (!cfg.truth) {
+        const lhs = new Set(cfg.calcLHS(st.sets));
+        const rhs = new Set(cfg.calcRHS(st.sets));
+        let diff = false;
+        for (const k of lhs) if (!rhs.has(k)) diff = true;
+        for (const k of rhs) if (!lhs.has(k)) diff = true;
+        if (diff) return { ok: true, type: 'ok', msg: '👻 반례 포획 성공! 좌변과 우변이 어긋나는 유령 타일을 찾아냈습니다.' };
+        return { ok: false, type: 'err', msg: '❌ 현재 세팅에서는 좌변과 우변이 같아요. 원소 버튼을 조절해 빨간 유령 타일을 띄우세요!' };
+      }
+      if (cfg.truth && (st.tried?.length || 1) < 3) {
+        return { ok: false, type: 'warn', msg: `원소 구성을 3가지 이상 바꿔 보고 판단하세요. (현재 ${st.tried?.length || 1}가지)` };
+      }
+      return { ok: true, type: 'ok', msg: '🎉 정확합니다! 어떤 원소를 넣어도 좌변과 우변이 항상 일치하는 참 명제입니다.' };
+    },
+    applyStep4Hint(stage, st) {
+      const cfg = stage.config;
+      if (cfg.mode === 'venn') st.selectedRegions = cfg.targetRegions.slice(0, Math.max(1, cfg.targetRegions.length - 1));
+      else if (cfg.hintSetup) {
+        st.sets = JSON.parse(JSON.stringify(cfg.hintSetup));
+        if (cfg.needJudge) st.verdict = cfg.truth;
+      }
+    },
+    getCta(stage, st) {
+      if (stage.config.mode === 'grid' && !stage.config.truth && st.verdict === false) {
+        return { text: '👻 반례 포획하기!', style: 'danger' };
+      }
+      return { text: '✅ 정답 검증하기', style: '' };
+    }
+  });
+
+  /* ---------- ENGINE 7: AXIOM DECK & PARADOX LAB ---------- */
+  AppRegistry.registerEngine('axiom_lab', {
+    initState() { return { selectedChoice: null, selectedAxioms: [], checked: null }; },
+    renderVisual(stage, st) {
+      const cfg = stage.config;
+      const isBoom = st.checked === 'err';
+      const isSafe = st.checked === 'ok';
+      const errMsg = cfg.boomText || '조건이 맞지 않아요.';
+      return `
+        <div class="paradox-box ${isBoom ? 'boom' : (isSafe ? 'safe' : '')}">
+          <div style="font-size:11px; font-weight:800; color:var(--accent); margin-bottom:4px;">${esc(cfg.visualTag)}</div>
+          <div style="font-size:16px; font-weight:900; margin-bottom:6px;">${esc(cfg.visualFormula)}</div>
+          <div style="font-size:12px; color:#cbd5e1;">${isBoom ? esc(errMsg) : esc(cfg.visualSub)}</div>
+        </div>`;
+    },
+    renderStatus(stage) {
+      return `<span style="color:var(--accent);">🏛️ 공리적 검증실</span>
+              <span style="color:var(--text-muted); font-size:11px;">${esc(stage.axiomTag)}</span>`;
+    },
+    renderControls(stage, st, ctx, shellSt) {
+      const cfg = stage.config;
+      if (cfg.mode === 'axioms') {
+        return `
+          <div class="card ${ctx.hintPulse ? 'hint-highlight' : ''}">
+            <div class="card-head"><span>🧰 필요한 공리 카드를 모두 켜세요</span></div>
+            <div class="axiom-grid">
+              ${cfg.axioms.map(a => {
+                const on = st.selectedAxioms.includes(a.id);
+                return `<button class="axiom-btn ${on ? 'on' : ''}" data-engine-action="toggle-ax" data-id="${a.id}">
+                  <strong>${esc(a.id)}</strong><br><span style="font-weight:500; opacity:.85;">${esc(a.name)}</span>
+                </button>`;
+              }).join('')}
+            </div>
+          </div>`;
+      }
+      const order = shellSt?.choiceOrder && shellSt.choiceOrder.length === cfg.choices.length
+        ? shellSt.choiceOrder
+        : cfg.choices.map((_, i) => i);
+      return `
+        <div class="card ${ctx.hintPulse ? 'hint-highlight' : ''}">
+          <div class="card-head"><span>🎯 가장 타당한 공리적 결론을 선택하세요</span></div>
+          <div class="opt-stack">
+            ${order.map(origIdx => `
+              <button class="opt-btn ${st.selectedChoice === origIdx ? 'sel' : ''}" data-engine-action="pick-choice" data-idx="${origIdx}">${esc(cfg.choices[origIdx])}</button>
+            `).join('')}
+          </div>
+        </div>`;
+    },
+    handleAction(action, ds, stage, st) {
+      if (action === 'pick-choice') { st.selectedChoice = Number(ds.idx); st.checked = null; return true; }
+      if (action === 'toggle-ax') {
+        const id = ds.id;
+        const i = st.selectedAxioms.indexOf(id);
+        if (i >= 0) st.selectedAxioms.splice(i, 1);
+        else st.selectedAxioms.push(id);
+        st.checked = null;
+        return true;
+      }
+      return false;
+    },
+    validate(stage, st) {
+      const cfg = stage.config;
+      if (cfg.mode === 'axioms') {
+        const got = st.selectedAxioms.slice().sort().join(',');
+        const exp = cfg.required.slice().sort().join(',');
+        if (got === exp) { st.checked = 'ok'; return { ok: true, type: 'ok', msg: '🏛️ 완벽합니다! 필요한 공리 조합으로 집합(Set)의 존재를 안전하게 증명했습니다.' }; }
+        st.checked = 'err';
+        return { ok: false, type: 'err', msg: '❌ 공리 조합이 정확하지 않아요. 꼭 필요한 공리만 켜졌는지 확인해 보세요.' };
+      }
+      if (st.selectedChoice === null) return { ok: false, type: 'warn', msg: '아래 선택지 중 하나를 골라 주세요.' };
+      if (st.selectedChoice === cfg.ans) { st.checked = 'ok'; return { ok: true, type: 'ok', msg: '🎉 정확합니다! 공리적 집합론의 핵심 논리를 완벽히 이해했습니다.' }; }
+      st.checked = 'err';
+      return { ok: false, type: 'err', msg: '💥 모순이나 오류가 발생했습니다! 힌트를 참고해 다시 판별해 보세요.' };
+    },
+    applyStep4Hint(stage, st) {
+      const cfg = stage.config;
+      if (cfg.mode === 'axioms') st.selectedAxioms = cfg.required.slice(0, Math.max(1, cfg.required.length - 1));
+      else st.selectedChoice = cfg.ans;
+    },
+    getCta() { return { text: '🏛️ 공리 검증하기', style: '' }; }
+  });
+
+  /* ---------- ACT 1 STAGE CATALOG (10 Stages + Full Pre-Game Lessons) ---------- */
+  AppRegistry.registerAct({
+    id: 'act1',
+    title: 'Act 1. 언어와 모임(Class)의 토대',
+    sub: 'Ch.0~1 · 역설·논리·대수·공리 A1~A8',
+    stages: [
+      {
+        id: '0-1', chapter: 'Ch.0 역사적 도입', label: '0.2', shortTitle: '러셀의 역설과 NBG',
+        engine: 'axiom_lab', axiomTag: 'Ch.0.2 · 공리 A2',
+        lesson: {
+          subtitle: '왜 "아무 조건이나 집합"이라고 부르면 수학이 무너질까?',
+          cards: [
+            {
+              badge: '1. 배경과 위기',
+              heading: '직관적 집합론을 무너뜨린 러셀의 역설',
+              body: '칸토어의 초기 집합론에서는 어떤 조건이든 만족하는 대상들을 전부 모아 집합으로 만들 수 있다고 믿었습니다. 하지만 1902년 버트런드 러셀이 "자기 자신을 원소로 갖지 않는 모든 집합들의 집합 S"를 떠올리자, S ∈ S이면 S ∉ S이고 S ∉ S이면 S ∈ S라는 치명적 모순이 터졌습니다.'
+            },
+            {
+              badge: '2. 핵심 해법 · 공리 A2',
+              heading: '모임(Class)과 집합(Set)의 신분 분리',
+              formula: '모임(Class) = 집합(Set, 원소 가능) ∪ 고유 모임(원소 불가)',
+              body: '핀터 교재가 채택한 폰 노이만(NBG) 공리계는 모든 묶음을 일단 모임(Class)이라 부릅니다. 그중 다른 모임의 원소가 될 수 있는 안전한 크기를 집합(Set)이라 하고, 너무 거대해 원소가 될 수 없는 묶음을 고유 모임(Proper Class)으로 분류합니다. 공리 A2는 오직 "원소(집합)"인 x들만 모아 모임 {x : P(x)}를 만듭니다.'
+            },
+            {
+              badge: '3. 직관 비유',
+              heading: '우주 전체를 상자 안에 넣을 수 없다',
+              body: '작은 물건(집합)은 다른 상자 안에 담길 수 있지만, "모든 상자의 모임"이나 러셀의 모임 S처럼 지나치게 거대한 모임(Class)은 그 자체로 존재는 하되 어떤 상자 안에도 들어갈 수 없는 고유 모임으로 취급해 역설을 원천 차단합니다.'
+            }
+          ]
+        },
+        orig: '자기 자신을 원소로 갖지 않는 모든 원소의 모임(Class) S = {x : x ∉ x}에 대해, 폰 노이만-핀터 공리계(A2)는 러셀의 역설을 어떻게 해결하는가?',
+        easy: 'S ∈ S라면 정의상 S ∉ S가 되고, S ∉ S라면 S가 원소일 때 S ∈ S가 되는 모순이 생깁니다. 이 모순이 실제로 증명하는 결론은 무엇일까요?',
+        hints: [
+          '러셀의 역설은 "S가 존재하지 않는다"가 아니라, 폰 노이만 체계에서는 S의 "신분"을 제한하여 해결합니다.',
+          '상단 카드에서 S가 "원소(집합)"라고 가정하는 순간 S ∈ S ⇔ S ∉ S 모순이 터집니다.',
+          '도구 호출: 공리 A2(모임 구성 공리)는 오직 "원소(집합)"인 x들만 모아 모임(Class)을 만듭니다.',
+          '정답 선택지를 표시해 드렸어요. 왜 S가 고유 모임(Proper Class)인지 확인하고 검증하세요.'
+        ],
+        debrief: {
+          why: 'S = {x : x ∉ x}는 존재하지만, 다른 모임의 원소가 될 수 없는 "고유 모임(Proper Class)"이므로 S ∈ S 자체가 성립할 수 없어 모순이 사라집니다.',
+          how: ['S ∈ S 가정 ⇒ 정의상 S ∉ S (모순), 따라서 S ∉ S [귀류법]', '만약 S가 원소(집합)라면 S ∉ S이므로 정의상 S ∈ S (모순) [공리 A2]', '따라서 S는 원소(집합)가 아닌 고유 모임(Proper Class)이다 [결론]'],
+          caution: '직관적 집합론처럼 아무 조건이나 다 "집합(Set)"으로 인정하면 러셀의 역설과 베리의 역설이 즉시 발생합니다.',
+          next: '이 "모임(Class) vs 집합(Set)" 구분은 1.7절 공리 A3~A7과 9장의 모든 서수 모임(OR)에서 계속 쓰입니다.',
+          example: '러셀의 모임 S = {x : x ∈ 집합(Set) ∧ x ∉ x}는 S가 집합이라고 가정하면 모순이 생기므로 고유 모임일 수밖에 없습니다.',
+          takeaway: '역설이 나오면 "모임이 없다"고 단정하지 말고, "그 모임이 원소(집합(Set))가 될 수 있는가?"를 먼저 점검하세요.',
+          links: [{rel:'안전장치',target:'Ch.1.7 공리 A3~A7',note:'원소(집합)가 될 수 있는 크기 제한'}, {rel:'고유모임',target:'Ch.9 서수 모임 (OR)',note:'너무 거대한 모임이 집합이 아닌 이유'}]
+        },
+        quiz: { q: '핀터 교재의 공리계에서 러셀 모임 S = {x : x ∉ x}의 정체는?', opts: ['고유 모임(Proper Class)', '공집합(∅)', '유한 집합(Set)'], ans: 0 },
+        config: {
+          mode: 'paradox', boomText: '💥 모순 발생! (S ∈ S ⇔ S ∉ S)', visualTag: 'RUSSELL PARADOX SIMULATOR',
+          visualFormula: 'S = { x : x는 원소이고 x ∉ x }',
+          visualSub: 'S ∈ S 이면 S ∉ S, S ∉ S 이면(S가 원소일 때) S ∈ S',
+          choices: [
+            'S는 원소(집합)가 될 수 없는 고유 모임(Proper Class)이다.',
+            'S는 자기 자신을 원소로 포함하는 유한 집합(Set)이다.',
+            '모든 모임(Class)은 반드시 공집합과 같다.'
+          ],
+          ans: 0
+        }
+      },
+      {
+        id: '0-2', chapter: 'Ch.0 역사적 도입', label: '0.2b', shortTitle: '베리의 역설과 형식언어',
+        engine: 'axiom_lab', axiomTag: 'Ch.0.2 · 형식언어 제한',
+        lesson: {
+          subtitle: '크기가 작아도 "말장난 조건"이 역설을 부를 수 있습니다',
+          cards: [
+            { badge: '1. 개념 도입', heading: '의미론적 역설(Semantic Paradox)', body: '러셀 역설이 "너무 큰 모임" 문제라면, 베리 역설은 "스무 단어 미만으로 설명할 수 없는 가장 작은 자연수"처럼 언어적 모호함에서 생깁니다.' },
+            { badge: '2. 핵심 해법', heading: '허용 조건을 형식 기호로 제한', body: '공리 A2는 자연어 문장이 아니라 ∈, ¬, ∧, ∨, ⇒, ⇔, ∀, ∃, 괄호로 쓴 형식 조건만 허용합니다.' },
+            { badge: '3. 게임 목표', heading: '역설을 막는 제한 규칙 선택', body: '공리적 집합론이 의미론적 역설을 차단하는 핵심 장치를 골라 보세요.' }
+          ]
+        },
+        orig: '베리 역설 같은 의미론적 역설을 차단하기 위해 공리 A2가 조건 P(x)에 가하는 제한은 무엇인가?',
+        easy: '말장난 문장을 막기 위해 P(x)를 어떤 언어로만 쓰도록 제한하는지 골라 보세요.',
+        hints: [
+          '일상 언어의 단어 수 제한은 형식 기호로 번역할 수 없습니다.',
+          '∈, 논리 결합자, 양화사만으로 표현 가능한 조건만 허용합니다.',
+          '도구 호출: Ch.0.4 · 1.2절 — 형식 언어 표현 가능성 제한.',
+          '정답 선택지를 표시해 드렸어요.'
+        ],
+        debrief: {
+          why: '조건식을 형식 언어로 제한하면 "단어 수" 같은 자기참조적 언어 역설이 애초에 구성되지 않습니다.',
+          how: ['자연어 조건 S(x) 배제', '기호 논리(∈, ¬, ∧, ∨, ∀, ∃)로 표현 가능한 조건만 허용', '모임(Class) 존재성 검증'],
+          caution: '형식화 제한은 역설을 막지만, 일상적 개념 전부를 집합으로 다루지는 못합니다.',
+          next: '1.1절 문장·진리표와 1.2절 모임 구성 공리(A2)로 이어집니다.',
+          example: '“스무 단어 미만으로 쓸 수 없는 가장 작은 자연수”는 형식 기호로 쓸 수 없습니다.',
+          takeaway: '공리 A2는 "원소 조건"과 "형식 언어 조건" 두 겹으로 역설을 막습니다.',
+          links: [{rel:'공리A2',target:'Ch.1.2 모임 구성',note:'형식 조건으로 모임 생성'}, {rel:'집합한계',target:'Ch.1.7 A3~A7',note:'안전한 집합 크기 보증'}]
+        },
+        quiz: { q: '베리 역설이 속하는 역설의 유형은?', opts: ['의미론적 역설', '기하학적 역설', '산술적 역설'], ans: 0 },
+        config: {
+          mode: 'choice', boomText: '⚠️ 형식 언어 제한 위반!', visualTag: 'BERRY PARADOX GUARD',
+          visualFormula: 'P(x) ∈ FormalLanguage(∈, ¬, ∧, ∨, ∀, ∃)',
+          visualSub: '의미론적 역설을 막는 공리 A2의 제한을 선택하세요',
+          choices: ['형식 기호 언어로 표현 가능한 조건만 허용', '원소 개수가 10개 이하인 조건만 허용', '유한 집합만 허용'],
+          ans: 0
+        }
+      },
+      {
+        id: '1-1', chapter: 'Ch.1 모임과 집합', label: '1.1a', shortTitle: '형식 함의 P ⇒ Q',
+        engine: 'logic_table', axiomTag: 'Table 1.4',
+        lesson: {
+          subtitle: '수학의 "만약 ~이면(⇒)"은 일상 언어와 결정적으로 다릅니다',
+          cards: [
+            {
+              badge: '1. 개념 도입',
+              heading: '문장(Sentence)과 논리 결합자',
+              body: '공리적 집합론의 모든 정리는 참(T) 또는 거짓(F)이 명확한 문장들을 부정(¬), 그리고(∧), 또는(∨), 함의(⇒)로 엮어 만듭니다. 그중 초보자가 가장 자주 헷갈리는 기호가 바로 형식 함의 P ⇒ Q입니다.'
+            },
+            {
+              badge: '2. 핵심 정의 · 표 1.4',
+              heading: '인과관계가 아닌 "약속 위반 여부"',
+              formula: 'P ⇒ Q 는 오직 (P = 참, Q = 거짓)일 때만 거짓(F)',
+              body: '일상에서는 "원인과 결과"를 따지지만, 수학의 형식 함의는 오직 P와 Q의 참·거짓 조합만 봅니다. 전제 P가 거짓이라면 결론 Q가 무엇이든 약속을 어긴 적이 없으므로 무조건 참(공허한 참)으로 판정합니다.'
+            },
+            {
+              badge: '3. 직관 & 예시',
+              heading: '비 오는 날의 우산 약속',
+              body: '"비가 오면(P) 우산을 쓰겠다(Q)"고 약속했다고 해봅시다. 비가 안 온 날(P=거짓)에는 우산을 쓰든 안 쓰든 약속을 어긴 게 아니므로 참(T)입니다! 약속이 깨지는 유일한 순간은 비가 왔는데(P=참) 우산을 안 썼을 때(Q=거짓)뿐입니다.'
+            }
+          ]
+        },
+        orig: '형식 함의(P ⇒ Q)의 진리표를 완성하여라. 수학에서 함의는 인과관계가 아니라 오직 진릿값으로만 정의된다.',
+        easy: '"P이면 Q이다"가 거짓이 되는 경우는 딱 한 가지 — 약속(P)은 참인데 결과(Q)가 거짓일 때뿐입니다!',
+        hints: [
+          '일상 언어의 "원인→결과"를 잊으세요! 약속이 깨지는 건 P=참, Q=거짓일 때뿐입니다.',
+          '2번째 행(P=T, Q=F)만 거짓(F)이고, 나머지 3개 행은 모두 참(T)입니다.',
+          '도구 호출: 교재 표 1.4 — "2+2=5 ⇒ 4는 소수이다"도 전제가 거짓이므로 수학적으로는 참입니다.',
+          '1·2행을 채워드렸어요! 전제 P가 거짓인 3·4행을 마무리해 보세요.'
+        ],
+        debrief: {
+          why: '형식 함의 P ⇒ Q는 오직 "P가 참이고 Q가 거짓"일 때만 거짓이며, 전제 P가 거짓이면 결론 Q와 무관하게 항상 참(공허한 참)입니다.',
+          how: ['(T, T) → T [약속 이행]', '(T, F) → F [약속 위반: 유일한 거짓]', '(F, T), (F, F) → T [전제가 거짓이면 반례 불가]'],
+          caution: '공집합 ∅ ⊆ A(정리 1.17)가 참인 이유도 "x ∈ ∅ ⇒ x ∈ A"의 전제(x ∈ ∅)가 항상 거짓이기 때문입니다!',
+          next: '이 공허한 참(Vacuous Truth) 원리는 부분모임(⊆), 추이율, 공집합의 상한/하한 증명에서 반복 등장합니다.',
+          example: '"내일 눈이 오면(P) 100만원을 주겠다(Q)"는 약속은 눈이 안 온 날(P=F)에 돈을 안 줘도 위반이 아닙니다.',
+          takeaway: '함의 P ⇒ Q를 부정하려면 "P ∧ ¬Q" (전제는 참이고 결론은 거짓인 반례)를 제시해야 합니다.',
+          links: [{rel:'공허한 참',target:'Ch.1.2 ∅ ⊆ A',note:'전제가 거짓이면 함의가 항상 참'}, {rel:'연쇄 추론',target:'Ch.3.2 추이율',note:'조건 연결의 진릿값 보존'}]
+        },
+        mistakeNotes: { 'vacuous-truth': '전제 P가 거짓이면 결론과 상관없이 함의는 참(공허한 참)입니다. 거짓인 경우는 P=T, Q=F 하나뿐입니다.' },
+        quiz: { q: '다음 중 형식 함의 P ⇒ Q가 거짓(F)이 되는 유일한 경우는?', opts: ['P가 참이고 Q가 거짓일 때', 'P가 거짓이고 Q가 참일 때', 'P와 Q가 모두 거짓일 때'], ans: 0 },
+        config: {
+          mistakeCode: 'vacuous-truth', targetLabel: 'P ⇒ Q',
+          rows: [
+            { p: true, q: true, ans: true },
+            { p: true, q: false, ans: false },
+            { p: false, q: true, ans: true },
+            { p: false, q: false, ans: true }
+          ]
+        }
+      },
+      {
+        id: '1-2', chapter: 'Ch.1 모임과 집합', label: '1.1b', shortTitle: '드모르간 법칙 (논리)',
+        engine: 'logic_table', axiomTag: 'Ex 1.1 #2',
+        lesson: {
+          subtitle: '복합 문장을 부정(¬)하면 연결 기호가 뒤집힙니다',
+          cards: [
+            {
+              badge: '1. 개념 도입',
+              heading: '귀류법과 대우 증명의 필수 엔진',
+              body: '집합론 증명에서는 어떤 조건이 "거짓이다(¬)"를 풀어서 써야 할 일이 매우 많습니다. 이때 "또는(∨)"이나 "그리고(∧)"로 묶인 문장을 정확히 부정하는 규칙이 바로 드모르간 법칙입니다.'
+            },
+            {
+              badge: '2. 핵심 정리 · 연습문제 1.1 #2',
+              heading: '부정이 괄호 안으로 들어가면 ∨ ↔ ∧ 반전',
+              formula: '¬(P ∨ Q) ⇔ (¬P ∧ ¬Q)  /  ¬(P ∧ Q) ⇔ (¬P ∨ ¬Q)',
+              body: '두 문장 P, Q에 대해 "P 또는 Q" 전체를 부정하면 "P도 거짓이고, 그리고 Q도 거짓이다"와 진리표가 모든 행에서 완벽히 일치합니다.'
+            },
+            {
+              badge: '3. 직관 & 예시',
+              heading: '"커피나 차를 마신다"의 반대말',
+              body: '"커피 또는 차를 마셨다(P ∨ Q)"가 거짓이라면, 커피도 안 마셨고(¬P) 그리고 차도 안 마셨다(¬Q)는 뜻이 됩니다. 이제 진리표로 직접 검증해 봅시다!'
+            }
+          ]
+        },
+        orig: '모든 문장 P, Q에 대하여 드모르간 법칙 ¬(P ∨ Q) ⇔ (¬P ∧ ¬Q)가 성립함을 진리표로 확인하여라.',
+        easy: '가운데 열(P ∨ Q)을 보고, 그 부정인 ¬(P ∨ Q)의 진릿값을 각 행마다 채워 보세요!',
+        hints: [
+          'P ∨ Q는 둘 중 하나라도 참이면 참입니다. 그 반대인 ¬(P ∨ Q)는 언제 참일까요?',
+          '가운데 열(P ∨ Q)의 T/F를 정반대로 뒤집으면 바로 ¬(P ∨ Q)가 됩니다!',
+          '도구 호출: 연습문제 1.1 #2(a) — ¬(P ∨ Q)는 P도 거짓이고 Q도 거짓일 때(4행)만 참입니다.',
+          '1·2행을 채워드렸어요! 3·4행을 채워 검증해 보세요.'
+        ],
+        debrief: {
+          why: '"P 또는 Q"를 부정하면 "P도 아니고 그리고 Q도 아니다"가 되어 ∨가 ∧로 뒤집힙니다.',
+          how: ['P ∨ Q는 (T,T), (T,F), (F,T)에서 T, (F,F)에서만 F', '따라서 ¬(P ∨ Q)는 (F,F)에서만 T', '¬P ∧ ¬Q 역시 둘 다 F인 4행에서만 T이므로 완전 동치'],
+          caution: '¬(P ∨ Q)를 ¬P ∨ ¬Q로 잘못 적는 실수가 매우 흔합니다. 부정이 괄호 안으로 들어가면 반드시 ∨↔∧가 바뀝니다.',
+          next: '이 논리 법칙이 그대로 1.3절 모임 대수의 드모르간 법칙 (A ∪ B)′ = A′ ∩ B′로 이어집니다.',
+          example: '문장 "x는 짝수이고 3의 배수다"를 부정하면 "x는 홀수이거나 3의 배수가 아니다"가 됩니다.',
+          takeaway: '부정 기호 ¬를 분배할 때는 반드시 ∧ ↔ ∨, ∀ ↔ ∃ 쌍을 함께 뒤집으세요.',
+          links: [{rel:'기호 번역',target:'Ch.1.3 모임 대수',note:'¬(P∨Q) → (A∪B)′ = A′∩B′'}, {rel:'무한 확장',target:'Ch.1.6 일반화 ⋃/⋂',note:'∃↔∀ 양화사 부정 규칙'}]
+        },
+        mistakeNotes: { 'demorgan-flip': '¬(P ∨ Q)는 P도 거짓이고 Q도 거짓일 때만 참입니다. 부정이 들어가면 ∨와 ∧가 서로 뒤집힙니다.' },
+        quiz: { q: '¬(P ∧ Q)와 동치인 문장은?', opts: ['¬P ∨ ¬Q', '¬P ∧ ¬Q', 'P ∨ ¬Q'], ans: 0 },
+        config: {
+          midLabel: 'P ∨ Q', targetLabel: '¬(P ∨ Q)', targetLabel2: '¬P ∧ ¬Q',
+          rows: [
+            { p: true, q: true, mid: true, ans: false, ans2: false },
+            { p: true, q: false, mid: true, ans: false, ans2: false },
+            { p: false, q: true, mid: true, ans: false, ans2: false },
+            { p: false, q: false, mid: false, ans: true, ans2: true }
+          ]
+        }
+      },
+      {
+        id: '1-10', chapter: 'Ch.1 모임과 집합', label: '1.2b', shortTitle: '공모임 ∅ ⊆ A 퍼즐',
+        engine: 'logic_table', axiomTag: 'Thm 1.17 (i)',
+        lesson: {
+          subtitle: '비어 있는 모임 ∅은 왜 모든 모임 A의 부분모임일까?',
+          cards: [
+            { badge: '1. 개념 도입', heading: '공모임(∅)의 존재', body: '공리 A4와 조건 x ≠ x로부터 원소가 하나도 없는 공모임 ∅이 존재합니다.' },
+            { badge: '2. 핵심 정리', heading: '∅ ⊆ A의 논리 구조', formula: '∀x (x ∈ ∅ ⇒ x ∈ A)', body: '전제 x ∈ ∅가 항상 거짓(F)이므로 함의 x ∈ ∅ ⇒ x ∈ A는 모든 행에서 참(T)입니다.' },
+            { badge: '3. 게임 목표', heading: '함의 열을 완성해 ∅ ⊆ A 확인', body: 'x ∈ ∅가 F일 때 함의 진리표를 채워 보세요.' }
+          ]
+        },
+        orig: '임의의 모임(Class) A에 대해 ∅ ⊆ A가 성립함을 함의 진리표 관점에서 확인하여라.',
+        easy: 'x ∈ ∅ 이 거짓(F)일 때, x ∈ ∅ ⇒ x ∈ A 의 결과를 채워 보세요.',
+        hints: [
+          '공모임에는 원소가 없으므로 x ∈ ∅ 은 항상 F입니다.',
+          '전제가 F이면 함의는 항상 T입니다.',
+          '도구 호출: 정리 1.17(i) — 대우 x ∉ A ⇒ x ∉ ∅.',
+          '두 행을 모두 채워드렸어요. 바로 검증하세요!'
+        ],
+        debrief: {
+          why: '반례가 될 원소 x ∈ ∅ 자체가 존재하지 않으므로 ∅ ⊆ A는 항상 참입니다.',
+          how: ['x ∈ ∅ 은 항상 F', 'F ⇒ T 는 T, F ⇒ F 도 T', '따라서 ∀x(x ∈ ∅ ⇒ x ∈ A) 성립'],
+          caution: '∅ ⊆ A는 참이지만, A = ∅가 아닐 때 ∅ = A는 아닙니다.',
+          next: '1.3절 모임 대수의 항등원 성질(A ∪ ∅ = A)로 이어집니다.',
+          example: '∅ ⊆ {1, 2}는 참이고, ∅ ⊂ {1, 2}도 참입니다.',
+          takeaway: '공허한 참(Vacuous Truth)을 기억하세요.',
+          links: [{rel:'항등원',target:'Ch.1.3 A ∪ ∅ = A',note:'합모임 항등원'}, {rel:'멱집합',target:'Ch.1.7 ∅ ∈ 𝒫(A)',note:'모든 멱집합의 원소'}]
+        },
+        mistakeNotes: { 'vacuous-truth': '전제 P가 거짓이면 결론과 상관없이 함의는 참(공허한 참)입니다. 거짓인 경우는 P=T, Q=F 하나뿐입니다.' },
+        quiz: { q: '∅ ⊆ ∅ 의 참/거짓은?', opts: ['참', '거짓', '정의 불가'], ans: 0 },
+        config: {
+          mistakeCode: 'vacuous-truth', targetLabel: 'x∈∅⇒x∈A',
+          rows: [
+            { p: false, q: true, ans: true },
+            { p: false, q: false, ans: true }
+          ]
+        }
+      },
+      {
+        id: '1-3', chapter: 'Ch.1 모임과 집합', label: '1.3a', shortTitle: '모임 대수 분배법칙',
+        engine: 'venn_grid', axiomTag: 'Thm 1.25 (vii)',
+        lesson: {
+          subtitle: '논리 결합자(∧, ∨, ¬)가 모임 연산(∩, ∪, ′)으로 번역됩니다',
+          cards: [
+            {
+              badge: '1. 개념 도입',
+              heading: '외연 공리(A1)와 모임의 연산',
+              body: '공리 A1(외연 공리)에 따르면 두 모임(Class)은 원소가 완전히 같을 때 같습니다. 이를 바탕으로 합모임(∪ = 또는), 교모임(∩ = 그리고), 여모임(′ = 아니다)을 정의하면, 모임들도 수처럼 깔끔한 대수 법칙을 따릅니다.'
+            },
+            {
+              badge: '2. 핵심 정리 · 정리 1.25(vii)',
+              heading: '교집합과 합집합의 분배법칙',
+              formula: 'A ∩ (B ∪ C) = (A ∩ B) ∪ (A ∩ C)',
+              body: '숫자에서 a × (b + c) = (a × b) + (a × c)가 성립하듯, 모임 대수에서도 ∩가 ∪ 위로 분배됩니다. 심지어 숫자 덧셈과 달리 모임 대수에서는 ∪도 ∩ 위로 대칭적으로 분배됩니다!'
+            },
+            {
+              badge: '3. 직관 & 예시',
+              heading: '벤 다이어그램으로 겹치는 조각 찾기',
+              body: 'A ∩ (B ∪ C)는 "A 원 안에 있으면서, B 또는 C 원에도 발을 걸치고 있는 모든 조각"입니다. 게임 보드에서 정확히 어느 조각들인지 직접 칠해 확인해 봅시다.'
+            }
+          ]
+        },
+        orig: '세 모임(Class) A, B, C에 대하여 분배법칙 A ∩ (B ∪ C) = (A ∩ B) ∪ (A ∩ C)에 해당하는 영역을 벤 다이어그램에 색칠하여라.',
+        easy: 'A 안에 들어 있으면서, 동시에 B나 C 중 적어도 하나에도 속하는 영역(총 3조각)을 탭해서 칠해 보세요!',
+        hints: [
+          '먼저 A 원 안의 4조각(A만, A∩B, A∩C, A∩B∩C)만 바라보세요.',
+          '그 4조각 중에서 B와 C 어디에도 닿지 않는 "A만" 조각만 빼면 정확히 3조각이 남습니다!',
+          '도구 호출: 정리 1.25(vii) — x ∈ A ∧ (x ∈ B ∨ x ∈ C) ⇔ (x ∈ A ∧ x ∈ B) ∨ (x ∈ A ∧ x ∈ C).',
+          '3조각 중 2조각을 칠해드렸어요! 나머지 한 조각을 마저 칠해 보세요.'
+        ],
+        debrief: {
+          why: 'A와 (B ∪ C)의 교집합은 A 안에서 B에 겹치는 부분과 C에 겹치는 부분을 합친 것과 정확히 같습니다.',
+          how: ['x ∈ A ∩ (B ∪ C) ⇔ x ∈ A ∧ (x ∈ B ∨ x ∈ C) [정의 1.13, 1.14]', '⇔ (x ∈ A ∧ x ∈ B) ∨ (x ∈ A ∧ x ∈ C) [논리 분배법칙 1.8(iii)]', '⇔ x ∈ (A ∩ B) ∪ (A ∩ C) [정의 1.13, 1.14]'],
+          caution: '모임 대수에서는 ∩가 ∪에 분배될 뿐 아니라, 일반 산수와 달리 ∪도 ∩에 대칭적으로 분배됩니다(부울 대수).',
+          next: '4.4절에서 이 모임 대수가 "부울 대수(Boolean Algebra)"의 대표 사례로 일반화됩니다.',
+          example: 'A={1,2}, B={2,3}, C={3,4}일 때 B∪C={2,3,4}이므로 A∩(B∪C)={2}, (A∩B)∪(A∩C)={2}∪∅={2}.',
+          takeaway: '모임(Class) 등식을 증명할 때는 원소 수준(x ∈ LHS ⇔ x ∈ RHS)으로 내려가 논리 법칙을 적용하는 것이 가장 안전합니다.',
+          links: [{rel:'구조 일반화',target:'Ch.4.4 부울 대수',note:'∪와 ∩의 대칭 분배 구조'}, {rel:'곱집합 연동',target:'Ch.1.4 A×(B∪C)',note:'좌표 영역 분해로 이어짐'}]
+        },
+        quiz: { q: '모임 대수에서 A ∪ (B ∩ C)와 같은 모임(Class)은?', opts: ['(A ∪ B) ∩ (A ∪ C)', '(A ∩ B) ∪ C', 'A ∩ (B ∪ C)'], ans: 0 },
+        config: { mode: 'venn', targetRegions: [3, 5, 7] }
+      },
+      {
+        id: '1-4', chapter: 'Ch.1 모임과 집합', label: '1.3b', shortTitle: '대칭차 모임 A + B',
+        engine: 'venn_grid', axiomTag: 'Ex 1.3 #8',
+        lesson: {
+          subtitle: '차모임(A - B)을 양쪽으로 합친 "어느 한쪽에만 속하는 원소들"',
+          cards: [
+            {
+              badge: '1. 개념 도입',
+              heading: '차모임 A - B에서 대칭차 A + B로',
+              body: 'A에는 속하지만 B에는 속하지 않는 원소들의 모임을 차모임 A - B = A ∩ B′라고 합니다. 그런데 A - B는 A와 B의 순서를 바꾸면 결과가 달라집니다. 이를 공평하게 대칭으로 만든 연산이 대칭차입니다.'
+            },
+            {
+              badge: '2. 핵심 정의 · 연습문제 1.3 #8',
+              heading: '대칭차(Symmetric Difference) 연산 +',
+              formula: 'A + B = (A - B) ∪ (B - A) = (A ∪ B) - (A ∩ B)',
+              body: 'A와 B를 합친 뒤, 양쪽에 모두 속한 교모임(A ∩ B)만 도려낸 것입니다. 논리학의 배타적 논리합(XOR: 둘 중 딱 하나만 참)과 정확히 같은 구조입니다.'
+            },
+            {
+              badge: '3. 직관 & 예시',
+              heading: '세 번째 원 C가 그려져 있을 때의 주의점',
+              body: 'A + B를 찾을 때는 C의 존재와 상관없이 오직 "A와 B 중 딱 한쪽에만 속하는가?"만 봅니다. 따라서 A에만 있고 C와 겹친 조각(A∩C만)도 여전히 A - B의 일부입니다!'
+            }
+          ]
+        },
+        orig: '두 모임(Class) A, B의 대칭차 A + B = (A - B) ∪ (B - A)에 해당하는 영역을 벤 다이어그램에 색칠하여라.',
+        easy: 'A와 B 중 "딱 한쪽에만" 속하는 영역(겹치는 A∩B는 제외!)을 찾아 칠해 보세요. C 원의 경계 때문에 4조각으로 나뉘어 있어요!',
+        hints: [
+          'A - B는 A에는 있지만 B에는 없는 영역이고, B - A는 B에는 있지만 A에는 없는 영역입니다.',
+          '위 그림에서 A∩B(가운데 위)와 A∩B∩C(정중앙), 그리고 C만(맨 아래)을 제외한 4개 조각을 골라보세요!',
+          '도구 호출: 연습문제 1.3 #8 — 대칭차(+)는 논리의 배타적 논리합(XOR)과 같습니다.',
+          '4조각 중 3조각을 칠해드렸어요! 마지막 한 조각을 찾아보세요.'
+        ],
+        debrief: {
+          why: '대칭차 A + B는 A와 B의 합집합에서 교집합을 도려낸 "어느 한쪽에만 속하는 원소들"의 모임입니다.',
+          how: ['A + B = (A - B) ∪ (B - A) [정의]', 'A + A = ∅ (자기 자신과의 대칭차는 공모임)', 'A + ∅ = A (공모임이 항등원)'],
+          caution: 'C가 함께 그려져 있을 때 A∩C만, B∩C만 영역도 여전히 A-B 또는 B-A에 포함된다는 점을 놓치기 쉽습니다.',
+          next: '대칭차(+)와 교집합(∩)은 추상대수학에서 "부울 환(Boolean Ring)" 구조를 이룹니다.',
+          example: 'A={1,2}, B={2,3}이면 A-B={1}, B-A={3}이므로 A+B={1,3}입니다.',
+          takeaway: '대칭차(A+B)는 "정확히 한쪽에만 속하는 원소"이므로 교집합(A∩B)이 빠지는지 항상 먼저 확인하세요.',
+          links: [{rel:'대수 구조',target:'Ch.4.4 부울 환',note:'대칭차(+)와 교집합(∩) 연산'}, {rel:'반례 감각',target:'Ch.2.4 상·역상 비교',note:'교집합 누락 함정 대비'}]
+        },
+        quiz: { q: '임의의 모임(Class) A에 대해 A + A의 결과는?', opts: ['∅ (공모임)', 'A', '𝒰 (전체 모임)'], ans: 0 },
+        config: { mode: 'venn', targetRegions: [1, 2, 5, 6] }
+      },
+      {
+        id: '1-5', chapter: 'Ch.1 모임과 집합', label: '1.4a', shortTitle: '쿠라토프스키 순서쌍',
+        engine: 'axiom_lab', axiomTag: 'Def 1.29 · Thm 1.30',
+        lesson: {
+          subtitle: '순서가 없는 모임 기호 { }만으로 어떻게 "순서"를 표현할까?',
+          cards: [
+            {
+              badge: '1. 개념 도입',
+              heading: '좌표 (1, 2)와 모임 {1, 2}의 결정적 차이',
+              body: '모임에서는 원소 순서가 상관없으므로 {a, b} = {b, a}입니다. 하지만 함수나 좌표평면을 만들려면 (a, b)와 (b, a)를 구별할 수 있는 "순서쌍"이 반드시 필요합니다.'
+            },
+            {
+              badge: '2. 핵심 정의 · 정의 1.29',
+              heading: '새 무정의 용어 없이 겹괄호로 순서 인코딩하기',
+              formula: '(a, b) = { {a}, {a, b} }',
+              body: '쿠라토프스키는 "앞 원소 하나만 담은 홑원소 모임 {a}"과 "둘 다 담은 모임 {a, b}"을 한 번 더 묶는 천재적인 방법을 고안했습니다. 이렇게 정의하면 정리 1.30에 의해 (a, b) = (c, d) ⇔ a = c ∧ b = d가 완벽히 증명됩니다.'
+            },
+            {
+              badge: '3. 직관 & 예시',
+              heading: '앞사람 이름표 하나 더 넣어두기',
+              body: '(1, 2)는 {{1}, {1, 2}}이고, (2, 1)은 {{2}, {1, 2}}입니다. 둘 다 전체 재료 {1, 2}는 같지만, 단독 이름표가 {1}이냐 {2}냐에 따라 누가 첫 번째인지 영원히 구별됩니다!'
+            }
+          ]
+        },
+        orig: '"순서"라는 새 무정의 용어 없이, 오직 모임(Class) 기호만으로 순서쌍 (a, b)를 정의하는 쿠라토프스키 정의는 무엇인가?',
+        easy: '집합 {a, b}와 {b, a}는 순서가 없어 똑같습니다. "첫 번째 원소가 a임"을 기억하도록 겹괄호로 포장하는 방법은?',
+        hints: [
+          '단순히 {a, b}라고 쓰면 {a, b} = {b, a}라 순서를 구별할 수 없습니다.',
+          '첫 번째 원소 a만 따로 떼어낸 홑원소 모임 {a}를 함께 넣어두면 누가 앞인지 영원히 기록됩니다!',
+          '도구 호출: 정의 1.29 — (a, b) = {{a}, {a, b}}. 정리 1.30으로 (a,b)=(c,d) ⇔ a=c ∧ b=d가 증명됩니다.',
+          '정답 정의를 선택해 드렸어요. (b, a) = {{b}, {a, b}}와 왜 다른지 확인해 보세요!'
+        ],
+        debrief: {
+          why: '순서쌍 (a, b)를 {{a}, {a, b}}로 정의하면 오직 ∈ 기호만으로 첫 번째 성분과 두 번째 성분을 완벽히 구별할 수 있습니다.',
+          how: ['a ≠ b일 때 {a}와 {b}가 다르므로 {{a},{a,b}} ≠ {{b},{a,b}}', 'a = b일 때는 {{a}} 하나만 남아 (a,a) = {{a}}', '따라서 (a,b) = (c,d) ⇔ a = c 그리고 b = d [정리 1.30]'],
+          caution: '순서쌍 (a, b)는 {a, b}가 아니라 괄호가 두 겹인 {{a}, {a, b}}입니다. 그래서 1.7절에서 A × B ⊆ 𝒫(𝒫(A ∪ B))가 됩니다!',
+          next: '이 정의 덕분에 그래프(1.5절), 함수(2장), 관계(3장) 모두가 순수 집합론 안에서 정의됩니다.',
+          example: '(1,2) = {{1}, {1,2}}이고 (2,1) = {{2}, {1,2}}이므로, 두 모임(Class)의 원소 구성이 다릅니다.',
+          takeaway: '공리적 집합론에서는 "직관적으로 당연한 성질"도 ∈ 기호만으로 재정의·증명해야 합니다.',
+          links: [{rel:'크기 상한',target:'Ch.1.7 A×B ⊆ 𝒫(𝒫(A∪B))',note:'순서쌍이 집합임을 증명하는 발판'}, {rel:'사상·관계',target:'Ch.2~3 함수·그래프',note:'모든 사상을 순서쌍 모임으로 정의'}]
+        },
+        quiz: { q: '쿠라토프스키 정의에 따라 (a, a)를 간단히 쓰면?', opts: ['{{a}}', '{a}', '{{a}, ∅}'], ans: 0 },
+        config: {
+          mode: 'choice', visualTag: 'KURATOWSKI ORDERED PAIR',
+          visualFormula: '(a, b) = ?   (단, (a, b) = (c, d) ⇔ a = c ∧ b = d)',
+          visualSub: '순서 없는 모임 기호 { }만으로 순서를 인코딩하기',
+          choices: ['{{a}, {a, b}}', '{a, b}', '{{a}, {b}}'],
+          ans: 0
+        }
+      },
+      {
+        id: '1-6', chapter: 'Ch.1 모임과 집합', label: '1.4b', shortTitle: '곱모임의 교집합',
+        engine: 'venn_grid', axiomTag: 'Thm 1.32 (iii)',
+        lesson: {
+          subtitle: '데카르트 곱 A × B를 좌표 직사각형으로 바라보기',
+          cards: [
+            {
+              badge: '1. 개념 도입',
+              heading: '데카르트 곱과 좌표 도표',
+              body: '앞 모임 A에서 x를, 뒤 모임 B에서 y를 뽑아 만든 모든 순서쌍 (x, y)의 모임을 데카르트 곱 A × B라고 합니다. 가로축에 A, 세로축에 B를 놓으면 A × B는 깔끔한 직사각형 영역이 됩니다.'
+            },
+            {
+              badge: '2. 핵심 정리 · 정리 1.32(iii)',
+              heading: '두 직사각형의 교집합',
+              formula: '(A × B) ∩ (C × D) = (A ∩ C) × (B ∩ D)',
+              body: '직사각형 (A × B)와 직사각형 (C × D)가 동시에 겹치는 영역은, 가로끼리 겹친 구간 (A ∩ C)과 세로끼리 겹친 구간 (B ∩ D)이 만드는 작은 직사각형과 언제나 똑같습니다.'
+            },
+            {
+              badge: '3. 직관 & 실험 예고',
+              heading: '직접 원소를 켜고 끄며 확인하기',
+              body: '이제 게임 보드에서 A, B, C, D의 원소를 마음대로 바꿔 보세요. 좌변과 우변이 정말 단 한 번도 어긋나지 않는지 눈으로 직접 검증해 봅시다!'
+            }
+          ]
+        },
+        orig: '명제 (A × B) ∩ (C × D) = (A ∩ C) × (B ∩ D)가 참인지 거짓인지 격자판으로 실험하여 판별하여라.',
+        easy: '아래 A, B, C, D 원소를 마음대로 바꿔 보세요. 빨간 유령 타일이 단 하나라도 뜨는지 확인한 뒤 판정하세요!',
+        hints: [
+          '직사각형 (A×B)와 (C×D)가 겹치는 부분은 가로 겹침(A∩C) × 세로 겹침(B∩D)입니다.',
+          '어떤 원소 조합을 눌러도 상단 격자판에는 초록 타일(일치)만 뜹니다.',
+          '도구 호출: 정리 1.32(iii) — 모두 AND(∧) 조건이라 x끼리, y끼리 자유롭게 묶을 수 있습니다.',
+          '[항상 참]으로 맞춰드렸어요. 원소 구성을 3가지 이상 바꿔 본 뒤 검증하세요!'
+        ],
+        debrief: {
+          why: '두 직사각형의 공통 영역은 가로 조건 둘 다 만족 AND 세로 조건 둘 다 만족이므로 항상 일치합니다.',
+          how: ['(x,y) ∈ (A×B)∩(C×D) ⇔ (x∈A∧y∈B) ∧ (x∈C∧y∈D)', '⇔ (x∈A∧x∈C) ∧ (y∈B∧y∈D) [결합·교환]', '⇔ (x,y) ∈ (A∩C)×(B∩D)'],
+          caution: '교집합에서는 완벽히 성립하지만, 바로 다음 스테이지의 합집합(∪)에서는 깨집니다!',
+          next: '이 성질은 2.5절 무한 곱모임(∏)의 교집합 공식으로 그대로 일반화됩니다.',
+          example: 'A={1,2}, B={2,3}, C={2,4}, D={3,4}일 때 (A×B)∩(C×D)={(2,3)}이고 (A∩C)×(B∩D)={2}×{3}={(2,3)}.',
+          takeaway: '교집합(∩)은 순서쌍의 각 성분(x, y)을 독립적으로 분리해도 동치가 유지됩니다.',
+          links: [{rel:'무한 확장',target:'Ch.2.5 무한 곱 ∏ A_i',note:'성분별 교집합 성질 계승'}, {rel:'동치 교집합',target:'Ch.3.2 ℛ₁ ∩ ℛ₂',note:'성질 보존의 직관적 모델'}]
+        },
+        quiz: { q: '(A × B) ∩ (C × D) = (A ∩ C) × (B ∩ D)가 항상 참인 이유는?', opts: ['모든 조건이 AND(∧)로 연결되어 재배치가 가능해서', '유한 집합일 때만', 'A = C일 때만'], ans: 0 },
+        config: {
+          mode: 'grid', needJudge: true, truth: true,
+          sets: ['A','B','C','D'], defaultSets: { A:[1,2], B:[1,2], C:[2,3], D:[2,3] },
+          calcLHS: s => interP(prod(s.A, s.B), prod(s.C, s.D)),
+          calcRHS: s => prod(s.A.filter(x=>s.C.includes(x)), s.B.filter(y=>s.D.includes(y))),
+          hintSetup: { A:[1,2], B:[1,2], C:[2,3], D:[2,3] }
+        }
+      },
+      {
+        id: '1-7', chapter: 'Ch.1 모임과 집합', label: '1.4c', shortTitle: '함정: 곱모임의 합집합',
+        engine: 'venn_grid', axiomTag: 'Caution · Ex 1.4',
+        lesson: {
+          subtitle: '교집합(∩)에서 통했던 공식이 합집합(∪)에서도 통할까?',
+          cards: [
+            {
+              badge: '1. 개념 도입',
+              heading: '아름다운 대칭의 함정',
+              body: '방금 (A × B) ∩ (C × D) = (A ∩ C) × (B ∩ D)가 참임을 확인했습니다. 그렇다면 기호 ∩를 ∪로 바꾼 (A × B) ∪ (C × D) = (A ∪ C) × (B ∪ D)도 참일까요? 초보자가 가장 자주 속는 대표 함정입니다.'
+            },
+            {
+              badge: '2. 핵심 원리 · 교차항의 출현',
+              heading: '분배법칙을 전개해 보면 숨은 조각이 보인다',
+              formula: '(A ∪ C) × (B ∪ D) = (A×B) ∪ (C×D) ∪ (A×D) ∪ (C×B)',
+              body: '우변을 전개하면 좌변의 두 사각형(A×B, C×D) 외에 교차 영역인 (A×D)와 (C×B)가 튀어나옵니다! 즉 좌변 ⊆ 우변은 항상 참이지만, 등호는 일반적으로 성립하지 않습니다.'
+            },
+            {
+              badge: '3. 직관 & 반례 포획',
+              heading: '대각선 두 칸으로 유령 타일 띄우기',
+              body: '게임 보드에서 A와 C를 다르게, B와 D도 다르게 설정해 보세요. 우변에만 삐져나오는 빨간 유령 타일을 띄우면 반례 포획 성공입니다!'
+            }
+          ]
+        },
+        orig: '명제 (A × B) ∪ (C × D) = (A ∪ C) × (B ∪ D)가 참인지 거짓인지 판별하고, 거짓이면 반례를 포획하여라.',
+        easy: '두 사각형을 합친 것(좌변)과 가로·세로를 합쳐 만든 큰 사각형(우변)이 같을까요? 대각선 유령 타일을 띄워 포획하세요!',
+        hints: [
+          '대각선에 놓인 두 점 (1,1)과 (2,2)를 상상해 보세요. 큰 사각형에는 빈 모서리 (1,2), (2,1)이 끼어듭니다!',
+          'A와 C를 서로 다르게, B와 D도 서로 다르게 설정하면 우변에만 빨간 유령 타일이 뜹니다.',
+          '도구 호출: 좌변 ⊆ 우변만 항상 성립하며, 우변에는 A×D와 C×B 영역이 추가로 생깁니다.',
+          'A={1}, B={1}, C={2}, D={2}와 [거짓]을 세팅해 드렸어요! 지금 바로 반례를 포획하세요.'
+        ],
+        debrief: {
+          why: '합집합은 OR(∨)이므로 가로·세로를 따로 합친 (A∪C)×(B∪D)에는 교차 모서리(A×D, C×B)가 추가로 생겨 등호가 깨집니다.',
+          how: ['반례: A={1}, B={1}, C={2}, D={2}', '좌변 = {(1,1), (2,2)} (2개)', '우변 = {1,2}×{1,2} = {(1,1),(1,2),(2,1),(2,2)} (4개) → 불일치!'],
+          caution: '한쪽이 공통인 A×(B∪C) = (A×B)∪(A×C)는 참이지만, 양쪽 다 다른 (A×B)∪(C×D)는 거짓입니다.',
+          next: '이 "교차항 발생" 함정은 2.4절 함수의 상(Direct Image)과 3장 동치관계 합집합에서도 똑같이 나타납니다.',
+          example: 'A={1}, B={1}, C={2}, D={2}이면 (A×B)∪(C×D)={(1,1),(2,2)}이지만 (A∪C)×(B∪D)에는 (1,2),(2,1)이 더 들어갑니다.',
+          takeaway: '항상 성립하는 포함 관계는 (A×B)∪(C×D) ⊆ (A∪C)×(B∪D) 한 방향뿐입니다.',
+          links: [{rel:'유사 함정',target:'Ch.2.4 f̄(C∩D) ≠ f̄(C)∩f̄(D)',note:'연산과 분배가 어긋나는 반례 패턴'}, {rel:'관계 연산',target:'Ch.3.2 ℛ₁ ∪ ℛ₂',note:'합집합에서 추이율 붕괴'}]
+        },
+        quiz: { q: '(A×B)∪(C×D)와 (A∪C)×(B∪D) 사이에 항상 성립하는 관계는?', opts: ['(A×B)∪(C×D) ⊆ (A∪C)×(B∪D)', '(A∪C)×(B∪D) ⊆ (A×B)∪(C×D)', '항상 같다'], ans: 0 },
+        config: {
+          mode: 'grid', needJudge: true, truth: false,
+          sets: ['A','B','C','D'], defaultSets: { A:[1], B:[1], C:[1], D:[2] },
+          calcLHS: s => unionP(prod(s.A, s.B), prod(s.C, s.D)),
+          calcRHS: s => prod(unionA(s.A, s.C), unionA(s.B, s.D)),
+          hintSetup: { A:[1], B:[1], C:[2], D:[2] }
+        }
+      },
+      {
+        id: '1-8', chapter: 'Ch.1 모임과 집합', label: '1.6', shortTitle: '일반화 합·교집합',
+        engine: 'axiom_lab', axiomTag: 'Def 1.39 · Thm 1.41',
+        lesson: {
+          subtitle: '두 개가 아니라 "무한히 많은 모임(Class)들"을 한꺼번에 합치고 겹치기',
+          cards: [
+            {
+              badge: '1. 개념 도입',
+              heading: '첨자족(Indexed Family) {A_i}_{i∈I}',
+              body: '모임이 A, B 두 개가 아니라 번호표 i ∈ I가 붙은 수백 개, 혹은 무한히 많은 모임 A_1, A_2, ...일 때도 합모임과 교모임을 한 줄로 적고 싶습니다. 이때 커다란 기호 ⋃와 ⋂를 사용합니다.'
+            },
+            {
+              badge: '2. 핵심 정의 · 정의 1.39',
+              heading: '⋃는 존재(∃), ⋂는 전칭(∀)과 1:1 대응!',
+              formula: 'x ∈ ⋃_{i∈I} A_i ⇔ ∃i∈I, x∈A_i  /  x ∈ ⋂_{i∈I} A_i ⇔ ∀i∈I, x∈A_i',
+              body: '일반화 합집합(⋃)에 들어있다는 것은 "적어도 하나의 방 A_i에 들어있다(∃)"는 뜻이고, 일반화 교집합(⋂)에 들어있다는 것은 "모든 방 A_i에 빠짐없이 들어있다(∀)"는 뜻입니다.'
+            },
+            {
+              badge: '3. 직관 & 예시',
+              heading: '양화사의 부정 = 일반화 드모르간 법칙',
+              body: '"적어도 하나의 방에 있다(∃)"를 부정하면 "모든 방에 없다(∀)"가 됩니다. 이 감각만 잡으면 무한 개 모임의 드모르간 법칙도 한눈에 풀립니다!'
+            }
+          ]
+        },
+        orig: '첨자 모임(Class)족 {A_i}_{i∈I}에 대하여, 일반화 드모르간 법칙 (⋃_{i∈I} A_i)′ 와 동치인 표현은 무엇인가?',
+        easy: '"적어도 하나의 A_i에 속한다(∃)"를 부정하면, "모든 A_i에 속하지 않는다(∀)"로 바뀝니다!',
+        hints: [
+          '합집합 ⋃는 존재 양화사 ∃("하나라도")에 대응하고, 교집합 ⋂는 전칭 양화사 ∀("모두")에 대응합니다.',
+          '부정(여집합 ′)이 괄호 안으로 들어가면 ∃는 ∀로, 즉 ⋃는 ⋂로 뒤집힙니다!',
+          '도구 호출: 정리 1.41(i) — x ∉ ⋃ A_i ⇔ ∀i ∈ I, x ∉ A_i ⇔ x ∈ ⋂ A_i′.',
+          '정답을 선택해 드렸어요. 양화사 ∃↔∀ 전환과 정확히 일치함을 확인해 보세요.'
+        ],
+        debrief: {
+          why: '일반화 합집합(∃)의 여모임은 "어떤 A_i에도 속하지 않음(∀)"이므로 여모임들의 일반화 교집합(⋂)이 됩니다.',
+          how: ['x ∈ (⋃ A_i)′ ⇔ ¬(∃i ∈ I, x ∈ A_i) [정의 1.19, 1.39]', '⇔ ∀i ∈ I, x ∉ A_i [양화사 부정]', '⇔ ∀i ∈ I, x ∈ A_i′ ⇔ x ∈ ⋂ A_i′ [정의 1.39]'],
+          caution: '유한 개일 때의 드모르간 법칙이 무한 개의 첨자족 I에서도 그대로 성립합니다.',
+          next: '이 일반화 연산은 2.4절 함수의 상/역상 보존 정리(2.31)와 6장 자연수 정의(ω = ⋂ 후속집합)에 바로 쓰입니다.',
+          example: '수직선 위 열린구간 I_n = (-1/n, 1/n) (n=1,2,…)에서 ⋂ I_n = {0}이고, 그 여모임은 (-∞,0) ∪ (0,∞)입니다.',
+          takeaway: '일반화 연산 기호 ⋃, ⋂를 만나면 머릿속에서 ∃, ∀ 양화사로 즉시 번역해 읽으세요.',
+          links: [{rel:'역상 보존',target:'Ch.2.4 정리 2.31',note:'f̃(⋃ D_i) = ⋃ f̃(D_i)'}, {rel:'최소 구성',target:'Ch.6.1 자연수 ω',note:'후속집합들의 교집합으로 정의'}]
+        },
+        quiz: { q: 'x ∈ ⋂_{i∈I} A_i 의 정확한 뜻은?', opts: ['모든 i ∈ I에 대하여 x ∈ A_i', '적어도 하나의 i ∈ I에 대하여 x ∈ A_i', 'I가 공집합이 아니다'], ans: 0 },
+        config: {
+          mode: 'choice', visualTag: 'GENERALIZED DE MORGAN',
+          visualFormula: '( ⋃_{i ∈ I} A_i )′ = ?',
+          visualSub: '∃(하나라도 속함)의 부정 ⇔ ∀(모두 속하지 않음)',
+          choices: ['⋂_{i ∈ I} A_i′', '⋃_{i ∈ I} A_i′', '( ⋂_{i ∈ I} A_i )′'],
+          ans: 0
+        }
+      },
+      {
+        id: '1-9', chapter: 'Ch.1 모임과 집합', label: '1.7', shortTitle: '공리 A3~A7로 집합 짓기',
+        engine: 'axiom_lab', axiomTag: 'Thm 1.51 · A3, A5, A6, A7',
+        lesson: {
+          subtitle: '안전한 집합(Set)끼리 연산해도 고유 모임으로 폭발하지 않음을 보증하는 공리들',
+          cards: [
+            {
+              badge: '1. 개념 도입',
+              heading: '집합(Set)을 만드는 5개의 안전장치 (A3~A7)',
+              body: '1.7절에서 핀터는 "어떤 모임(Class)이 안전한 집합(Set)인가?"를 보증하는 공리 A3~A7을 도입합니다. 공집합(A4)이라는 작은 씨앗에서 출발해, 쌍(A5)·합집합(A6)·멱집합(A7)으로 키우고, 부분모임(A3)으로 잘라내어도 언제나 안전한 집합이 유지됩니다.'
+            },
+            {
+              badge: '2. 핵심 정리 · 정리 1.51',
+              heading: 'A, B가 집합이면 A × B도 집합이다!',
+              formula: '(x, y) = {{x}, {x, y}} ∈ 𝒫( 𝒫(A ∪ B) )  ⇒  A × B ⊆ 𝒫(𝒫(A ∪ B))',
+              body: '쿠라토프스키 순서쌍 (x, y)는 괄호가 두 겹이므로, A ∪ B의 멱집합에 멱집합을 한 번 더 취한 𝒫(𝒫(A ∪ B)) 안에 전부 쏙 들어갑니다.'
+            },
+            {
+              badge: '3. 직관 & 공리 조립 예고',
+              heading: '증명에 동원되는 공리 4총사를 찾아라',
+              body: '① 먼저 {A, B}를 만들고(쌍, A5) A와 B를 합치고(합집합, A6), ② 멱집합을 두 번 씌워 큰 안전 울타리를 만든 뒤, ③ 그 울타리 안의 부분모임인 A × B를 집합으로 확정합니다. 게임에서 정확히 어떤 공리 카드 4개가 필요한지 켜 보세요!'
+            }
+          ]
+        },
+        orig: '두 집합(Set) A, B가 주어졌을 때, 데카르트 곱 A × B 역시 안전한 "집합(Set)"임을 증명(정리 1.51)하는 데 핵심적으로 쓰이는 공리 4개를 모두 켜라.',
+        easy: '핀터의 증명 경로: A∪B 만들기 → 멱집합 두 번 취해 𝒫(𝒫(A∪B)) 만들기 → 그 부분모임인 A×B를 집합으로 확정!',
+        hints: [
+          'A×B의 원소 (x,y) = {{x},{x,y}}는 A∪B의 부분집합들의 부분집합, 즉 𝒫(𝒫(A∪B)) 안에 들어갑니다.',
+          '필요한 단계 4가지: ① 쌍으로 {A, B} 만들기(A5) → ② 합집합 만들기(A6) → ③ 멱집합 만들기(A7) → ④ 부분모임은 집합(A3)!',
+          '도구 호출: 정리 1.51 — A × B ⊆ 𝒫(𝒫(A ∪ B)) 이므로 A3, A5, A6, A7을 조합합니다. (A4 공모임 공리는 여기선 불필요)',
+          '4개 중 3개 공리를 켜드렸어요! 마지막 공리 하나를 켜고 검증해 보세요.'
+        ],
+        debrief: {
+          why: 'A × B가 너무 커져서 고유 모임(Proper Class)이 되지 않도록, 이미 안전한 집합인 𝒫(𝒫(A ∪ B)) 안에 가두어 집합임을 보증합니다.',
+          how: ['A ∪ B는 집합이다 [공리 A5, A6]', '𝒫(A ∪ B)와 𝒫(𝒫(A ∪ B))도 집합이다 [공리 A7 두 번]', '모든 (x,y)={{x},{x,y}} ∈ 𝒫(𝒫(A∪B))이므로 A×B ⊆ 𝒫(𝒫(A∪B))', '집합의 부분모임은 집합이므로 A × B는 집합이다 [공리 A3]'],
+          caution: '공리적 집합론에서는 "당연히 집합이겠지"가 통하지 않습니다. 모든 연산 결과가 고유 모임이 아님을 공리로 증명해야 합니다.',
+          next: '이제 A × B가 집합임이 보증되었으므로, 2장의 함수와 3장의 관계(그래프 ⊆ A × B)를 안전하게 다룰 수 있게 됩니다!',
+          example: 'A={0}, B={1}이면 A∪B={0,1}, 𝒫(A∪B)는 4원소 집합(Set), 𝒫(𝒫(A∪B))는 16원소 집합(Set)이며 (0,1)={{0},{0,1}}가 그 원소입니다.',
+          takeaway: '새 대상을 집합(Set)으로 인정받으려면 "이미 집합인 큰 울타리 안에 부분모임(⊆)으로 들어간다"는 것을 공리 A3으로 닫아야 합니다.',
+          links: [{rel:'관계·함수',target:'Ch.2~3 그래프 ⊆ A×B',note:'관계와 사상이 집합임을 보증'}, {rel:'초한 계층',target:'Ch.7~8 𝒫(A)와 2^A',note:'멱집합 공리가 무한 기수로 확장'}]
+        },
+        quiz: { q: '공리 A7(멱집합 공리)에 따라 A = {a, b}의 멱집합 𝒫(A)의 원소 개수는?', opts: ['4개 (∅, {a}, {b}, {a,b})', '2개 ({a}, {b})', '3개 ({a}, {b}, {a,b})'], ans: 0 },
+        config: {
+          mode: 'axioms', visualTag: 'AXIOMATIC PROOF BUILDER (THM 1.51)',
+          visualFormula: 'A × B ⊆ 𝒫( 𝒫(A ∪ B) )',
+          visualSub: 'A, B가 집합(Set)일 때 A × B도 집합(Set)임을 보증하는 공리 4개 선택',
+          axioms: [
+            { id: 'A3', name: '부분모임 공리 (집합의 부분모임은 집합)' },
+            { id: 'A4', name: '공집합 공리 (∅은 집합)' },
+            { id: 'A5', name: '쌍 공리 (집합 a, b에 대해 {a,b}는 집합)' },
+            { id: 'A6', name: '합집합 공리 (집합들의 합은 집합)' },
+            { id: 'A7', name: '멱집합 공리 (𝒫(A)는 집합)' }
+          ],
+          required: ['A3', 'A5', 'A6', 'A7']
+        }
+      }
+    ]
+  });
+})();
+</script>
+
+<script>
+
+/* =========================================================================
+   PLUGIN: ACT 2 (Ch.2 ~ Ch.4) — Engines: function_map, rel_quotient, hasse_lattice
+   ========================================================================= */
+(() => {
+  'use strict';
+
+  AppRegistry.registerGlossary({
+    '단사(Injective)': '공역의 각 원소로 들어오는 화살표가 많아야 1개인 함수(일대일 함수). f(x₁)=f(x₂) ⇒ x₁=x₂.',
+    '전사(Surjective)': '공역의 모든 원소가 적어도 1개 이상의 화살표를 받는 함수(치역 = 공역).',
+    '전단사(Bijective)': '단사이면서 동시에 전사인 함수(일대일 대응). 역함수 f⁻¹가 존재할 필요충분조건.',
+    '상(Direct Image)': 'f̄(C) = {f(x) : x ∈ C}. 정의역 부분모임 C를 화살표로 따라가 도착한 값들의 모임.',
+    '역상(Inverse Image)': 'f̃(D) = {x ∈ A : f(x) ∈ D}. 공역 부분모임 D로 화살표를 쏘는 출발지 원소들의 모임.',
+    '치환공리(A9)': '집합(Set) A에서 모임 B로의 전사 함수 f가 있으면, B도 안전한 집합(Set)이라는 공리.',
+    '몫집합(A/G)': '동치관계 G로 묶인 동치류(섬) 자체를 원소로 삼아 만든 집합(Set).',
+    '하세 도표': '부분순서 집합에서 반사·추이 선을 생략하고 아래→위로 순서를 그린 선 도표(Line Diagram).',
+    '쌍대성(Duality)': '순서 ≤를 ≥로 뒤집어 극대↔극소, 최대↔최소, 상한↔하한을 서로 맞바꾸는 원리.',
+    '격자(Lattice)': '임의의 두 원소 {x, y}마다 항상 최소상한(이음 x∨y)과 최대하한(만남 x∧y)이 존재하는 부분순서 모임.'
+  });
+
+  const esc = window.PinterCore.Utils.esc;
+
+  /* ---------- ENGINE 3: FUNCTION MAPPING & IMAGE/PRE-IMAGE (Ch.2) ---------- */
+  AppRegistry.registerEngine('function_map', {
+    initState(stage) {
+      const cfg = stage.config;
+      if (cfg.mode === 'map') {
+        return { map: { ...(cfg.defaultMap || {}) }, selectedLeft: 0 };
+      }
+      if (cfg.mode === 'image_counter') {
+        return { selectedC: [0, 1], selectedD: [1, 2], verdict: null };
+      }
+      return { selectedChoice: null, checked: null };
+    },
+    renderVisual(stage, st) {
+      const cfg = stage.config;
+      if (cfg.mode === 'image_counter') {
+        const A = cfg.domain, B = cfg.codomain, mp = cfg.fixedMap;
+        const cSet = new Set(st.selectedC), dSet = new Set(st.selectedD);
+        const fC = new Set(st.selectedC.map(i => mp[i]));
+        const fD = new Set(st.selectedD.map(i => mp[i]));
+        const interCD = st.selectedC.filter(i => dSet.has(i));
+        const fInter = new Set(interCD.map(i => mp[i]));
+        const interF = [...fC].filter(y => fD.has(y));
+        const isCounter = fInter.size !== interF.length;
+        return `
+          <svg viewBox="0 0 320 170" style="width:100%; max-width:340px; height:auto;">
+            <defs><marker id="fmArr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 1L10 5L0 9z" fill="#38bdf8"/></marker></defs>
+            <rect x="22" y="16" width="84" height="136" rx="18" fill="rgba(56,189,248,0.08)" stroke="#38bdf8" stroke-width="1.5"/>
+            <rect x="214" y="16" width="84" height="136" rx="18" fill="rgba(167,139,250,0.08)" stroke="#a78bfa" stroke-width="1.5"/>
+            <text x="64" y="12" text-anchor="middle" fill="#7dd3fc" font-size="10.5" font-weight="800">정의역 A</text>
+            <text x="256" y="12" text-anchor="middle" fill="#c4b5fd" font-size="10.5" font-weight="800">공역 B</text>
+            ${A.map((a, i) => {
+              const y1 = 44 + i * 38;
+              const ti = mp[i];
+              const y2 = 44 + ti * 38;
+              const inBoth = cSet.has(i) && dSet.has(i);
+              const stroke = inBoth ? '#34d399' : (cSet.has(i) ? '#38bdf8' : (dSet.has(i) ? '#fbbf24' : '#475569'));
+              return `<line x1="82" y1="${y1}" x2="236" y2="${y2}" stroke="${stroke}" stroke-width="${inBoth?2.6:1.8}" marker-end="url(#fmArr)"/>`;
+            }).join('')}
+            ${A.map((a, i) => {
+              const y = 44 + i * 38;
+              const stroke = cSet.has(i) && dSet.has(i) ? '#34d399' : (cSet.has(i) ? '#38bdf8' : (dSet.has(i) ? '#fbbf24' : '#64748b'));
+              return `<circle cx="64" cy="${y}" r="14" fill="#141e33" stroke="${stroke}" stroke-width="2.2"/>
+                      <text x="64" y="${y+4}" text-anchor="middle" fill="#f8fafc" font-size="11.5" font-weight="800">${a}</text>`;
+            }).join('')}
+            ${B.map((b, i) => {
+              const y = 44 + i * 38;
+              const inFInter = fInter.has(i);
+              const inInterF = interF.includes(i);
+              const ghost = inInterF && !inFInter;
+              return `<circle cx="256" cy="${y}" r="14" fill="${ghost?'rgba(248,113,113,0.3)':'#141e33'}" stroke="${ghost?'#f87171':(inFInter?'#34d399':'#64748b')}" stroke-width="2.2"/>
+                      <text x="256" y="${y+4}" text-anchor="middle" fill="#f8fafc" font-size="11.5" font-weight="800">${b}</text>`;
+            }).join('')}
+            <text x="160" y="164" text-anchor="middle" fill="${isCounter?'#fca5a5':'#6ee7b7'}" font-size="10.5" font-weight="800">
+              ${isCounter ? '🚨 반례 발생! f̄(C∩D) ≠ f̄(C)∩f̄(D)' : '현재 일치 상태 (C, D를 다르게 조정해 보세요)'}
+            </text>
+          </svg>`;
+      }
+      // Mode: map (build injective / surjective / bijective)
+      const A = cfg.domain, B = cfg.codomain;
+      const lines = A.map((a, i) => {
+        if (st.map[i] === undefined) return '';
+        const y1 = 44 + i * 38;
+        const y2 = 44 + st.map[i] * 38;
+        return `<line x1="82" y1="${y1}" x2="236" y2="${y2}" stroke="#38bdf8" stroke-width="2.4" marker-end="url(#fmArr2)"/>`;
+      }).join('');
+      return `
+        <svg viewBox="0 0 320 170" style="width:100%; max-width:340px; height:auto;">
+          <defs><marker id="fmArr2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 1L10 5L0 9z" fill="#38bdf8"/></marker></defs>
+          <rect x="22" y="14" width="84" height="142" rx="18" fill="rgba(56,189,248,0.08)" stroke="#38bdf8" stroke-width="1.5"/>
+          <rect x="214" y="14" width="84" height="142" rx="18" fill="rgba(167,139,250,0.08)" stroke="#a78bfa" stroke-width="1.5"/>
+          ${lines}
+          ${A.map((a, i) => {
+            const y = 44 + i * 38;
+            const sel = st.selectedLeft === i;
+            return `<g data-engine-action="sel-left" data-idx="${i}" style="cursor:pointer;">
+              <circle cx="64" cy="${y}" r="15" fill="${sel?'#0284c7':'#141e33'}" stroke="${sel?'#fde68a':'#38bdf8'}" stroke-width="2.2"/>
+              <text x="64" y="${y+4}" text-anchor="middle" fill="#fff" font-size="12" font-weight="800">${a}</text>
+            </g>`;
+          }).join('')}
+          ${B.map((b, i) => {
+            const y = 44 + i * 38;
+            return `<g data-engine-action="sel-right" data-idx="${i}" style="cursor:pointer;">
+              <circle cx="256" cy="${y}" r="15" fill="#141e33" stroke="#a78bfa" stroke-width="2.2"/>
+              <text x="256" y="${y+4}" text-anchor="middle" fill="#fff" font-size="12" font-weight="800">${b}</text>
+            </g>`;
+          }).join('')}
+        </svg>`;
+    },
+    renderStatus(stage, st) {
+      const cfg = stage.config;
+      if (cfg.mode === 'image_counter') {
+        const mp = cfg.fixedMap;
+        const dSet = new Set(st.selectedD);
+        const fC = new Set(st.selectedC.map(i => mp[i]));
+        const fD = new Set(st.selectedD.map(i => mp[i]));
+        const interCD = st.selectedC.filter(i => dSet.has(i));
+        const fInter = interCD.map(i => cfg.codomain[mp[i]]);
+        const interF = [...fC].filter(y => fD.has(y)).map(y => cfg.codomain[y]);
+        return `<span style="color:#6ee7b7;">f̄(C∩D)={${[...new Set(fInter)].join(',')}}</span>
+                <span style="color:#fca5a5;">f̄(C)∩f̄(D)={${interF.join(',')}}</span>`;
+      }
+      const mapped = Object.keys(st.map).length;
+      const vals = Object.values(st.map);
+      const isInj = mapped === new Set(vals).size;
+      const isSurj = new Set(vals).size === cfg.codomain.length;
+      return `<span style="color:var(--primary);">연결 ${mapped}/${cfg.domain.length}</span>
+              <span style="color:${isInj?'#6ee7b7':'#94a3b8'};">단사:${isInj?'O':'X'}</span>
+              <span style="color:${isSurj?'#6ee7b7':'#94a3b8'};">전사:${isSurj?'O':'X'}</span>`;
+    },
+    renderControls(stage, st, ctx) {
+      const cfg = stage.config;
+      if (cfg.mode === 'image_counter') {
+        return `
+          <div class="card ${ctx.hintPulse ? 'hint-highlight' : ''}">
+            <div class="card-head"><span>🎯 부분집합 C와 D의 원소를 골라 반례를 띄우세요</span></div>
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px;">
+              <div>
+                <div style="font-size:11px; color:#7dd3fc; font-weight:800; margin-bottom:4px;">집합 C</div>
+                ${cfg.domain.map((a,i)=>`<button class="small-btn ${st.selectedC.includes(i)?'primary':''}" style="width:100%; margin-bottom:4px;" data-engine-action="tog-c" data-idx="${i}">${a}</button>`).join('')}
+              </div>
+              <div>
+                <div style="font-size:11px; color:#fde047; font-weight:800; margin-bottom:4px;">집합 D</div>
+                ${cfg.domain.map((a,i)=>`<button class="small-btn ${st.selectedD.includes(i)?'primary':''}" style="width:100%; margin-bottom:4px;" data-engine-action="tog-d" data-idx="${i}">${a}</button>`).join('')}
+              </div>
+            </div>
+            <div class="verdict-grid" style="margin-top:8px;">
+              <button class="verdict-btn ${st.verdict === true ? 'sel-true' : ''}" data-engine-action="verdict" data-val="true">⭕ 항상 같다</button>
+              <button class="verdict-btn ${st.verdict === false ? 'sel-false' : ''}" data-engine-action="verdict" data-val="false">❌ 다르다 (반례)</button>
+            </div>
+          </div>`;
+      }
+      return `
+        <div class="card ${ctx.hintPulse ? 'hint-highlight' : ''}">
+          <div class="card-head"><span>🎛️ 출발 원소(${cfg.domain[st.selectedLeft]}) → 도착 원소 탭</span></div>
+          <div style="display:grid; grid-template-columns:repeat(${cfg.codomain.length}, 1fr); gap:6px;">
+            ${cfg.codomain.map((b, i) => `
+              <button class="opt-btn ${st.map[st.selectedLeft]===i?'sel':''}" style="text-align:center;" data-engine-action="sel-right" data-idx="${i}">${b}</button>
+            `).join('')}
+          </div>
+          <div style="display:grid; grid-template-columns:repeat(${cfg.domain.length}, 1fr); gap:6px; margin-top:6px;">
+            ${cfg.domain.map((a, i) => `
+              <button class="small-btn ${st.selectedLeft===i?'primary':''}" data-engine-action="sel-left" data-idx="${i}">출발: ${a}</button>
+            `).join('')}
+          </div>
+        </div>`;
+    },
+    handleAction(action, ds, stage, st) {
+      if (action === 'sel-left') { st.selectedLeft = Number(ds.idx); return true; }
+      if (action === 'sel-right') { st.map[st.selectedLeft] = Number(ds.idx); return true; }
+      if (action === 'tog-c') {
+        const i = Number(ds.idx), p = st.selectedC.indexOf(i);
+        if (p >= 0) st.selectedC.splice(p, 1); else st.selectedC.push(i);
+        return true;
+      }
+      if (action === 'tog-d') {
+        const i = Number(ds.idx), p = st.selectedD.indexOf(i);
+        if (p >= 0) st.selectedD.splice(p, 1); else st.selectedD.push(i);
+        return true;
+      }
+      if (action === 'verdict') {
+        st.verdict = ds.val === 'true';
+        return true;
+      }
+      if (action === 'clear-map') {
+        st.map = {};
+        return true;
+      }
+      return false;
+    },
+    validate(stage, st) {
+      const cfg = stage.config;
+      if (cfg.mode === 'image_counter') {
+        if (st.verdict === null) return { ok: false, type: 'warn', msg: '먼저 [항상 같다] 또는 [다르다 (반례)]를 선택해 주세요.' };
+        if (st.verdict === true) return { ok: false, type: 'err', msg: '❌ f̄(C∩D) = f̄(C)∩f̄(D)는 항상 성립하지 않습니다. 반례를 찾아 보세요.' };
+        const mp = cfg.fixedMap, dSet = new Set(st.selectedD);
+        const fC = new Set(st.selectedC.map(i => mp[i]));
+        const fD = new Set(st.selectedD.map(i => mp[i]));
+        const fInter = new Set(st.selectedC.filter(i => dSet.has(i)).map(i => mp[i]));
+        const interF = [...fC].filter(y => fD.has(y));
+        if (fInter.size !== interF.length) {
+          return { ok: true, type: 'ok', msg: '👻 반례 포획 성공! f̄(C∩D) ⊂ f̄(C)∩f̄(D) (등호 불성립) 확인!' };
+        }
+        return { ok: false, type: 'err', msg: '❌ 아직 양쪽이 같아요! 서로 다른 원소 두 개가 같은 값으로 모이게 C와 D를 골라 보세요.' };
+      }
+      if (Object.keys(st.map).length < cfg.domain.length) {
+        return { ok: false, type: 'warn', msg: '정의역의 모든 원소에서 화살표를 하나씩 연결해 주세요 (F1 조건).' };
+      }
+      const vals = Object.values(st.map);
+      const isInj = vals.length === new Set(vals).size;
+      const isSurj = new Set(vals).size === cfg.codomain.length;
+      if (cfg.target === 'inj_only' && isInj && !isSurj) return { ok: true, type: 'ok', msg: '🎉 단사(일대일)만 성립하는 함수를 완성했습니다!' };
+      if (cfg.target === 'surj_only' && !isInj && isSurj) return { ok: true, type: 'ok', msg: '🎉 전사(치역=공역)만 성립하는 함수를 완성했습니다!' };
+      if (cfg.target === 'bij' && isInj && isSurj) return { ok: true, type: 'ok', msg: '🎉 전단사(일대일 대응) 완성! 역함수 f⁻¹가 존재합니다.' };
+      return { ok: false, type: 'err', msg: `❌ 현재 상태 — 단사:${isInj?'O':'X'}, 전사:${isSurj?'O':'X'}. 목표 조건에 맞게 화살표를 조정해 보세요!` };
+    },
+    applyStep4Hint(stage, st) {
+      const cfg = stage.config;
+      if (cfg.mode === 'image_counter') { st.selectedC = [0]; st.selectedD = [1]; st.verdict = false; }
+      else if (cfg.hintMap) st.map = { ...cfg.hintMap };
+    },
+    getCta() { return { text: '✅ 함수 조건 검증', style: '' }; }
+  });
+
+  /* ---------- ENGINE 4: RELATION & QUOTIENT SET (Ch.3) ---------- */
+  function analyzeRel(mat) {
+    const n = mat.length;
+    let ref = true, sym = true, anti = true, trans = true;
+    for (let i=0;i<n;i++) if (!mat[i][i]) ref = false;
+    for (let i=0;i<n;i++) for (let j=0;j<n;j++) {
+      if (mat[i][j] && !mat[j][i]) sym = false;
+      if (i!==j && mat[i][j] && mat[j][i]) anti = false;
+      if (mat[i][j]) for (let k=0;k<n;k++) if (mat[j][k] && !mat[i][k]) trans = false;
+    }
+    return { ref, sym, anti, trans, isEquiv: ref && sym && trans, isOrder: ref && anti && trans };
+  }
+
+  AppRegistry.registerEngine('rel_matrix', {
+    initState(stage) {
+      const n = stage.config.nodes.length;
+      const mat = Array.from({ length: n }, () => Array(n).fill(0));
+      for (const [i, j] of (stage.config.locked || [])) mat[i][j] = 1;
+      return { mat };
+    },
+    renderVisual(stage, st) {
+      const nodes = stage.config.nodes;
+      const n = nodes.length;
+      const pos = n === 3
+        ? [{x:140,y:40},{x:64,y:140},{x:216,y:140}]
+        : [{x:75,y:46},{x:205,y:46},{x:205,y:138},{x:75,y:138}];
+      let edges = '';
+      for (let i=0;i<n;i++) for (let j=0;j<n;j++) {
+        if (!st.mat[i][j]) continue;
+        if (i === j) {
+          edges += `<circle cx="${pos[i].x}" cy="${pos[i].y-22}" r="11" fill="none" stroke="#34d399" stroke-width="2"/>`;
+        } else {
+          const dx = pos[j].x - pos[i].x, dy = pos[j].y - pos[i].y, len = Math.hypot(dx, dy) || 1;
+          const ux = dx / len, uy = dy / len;
+          edges += `<line x1="${pos[i].x + ux * 17}" y1="${pos[i].y + uy * 17}" x2="${pos[j].x - ux * 19}" y2="${pos[j].y - uy * 19}" stroke="#38bdf8" stroke-width="2.2" marker-end="url(#rmArr)"/>`;
+        }
+      }
+      return `
+        <svg viewBox="0 0 280 176" style="width:100%; max-width:310px; height:auto;">
+          <defs><marker id="rmArr" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto"><path d="M0 1L10 5L0 9z" fill="#38bdf8"/></marker></defs>
+          ${edges}
+          ${nodes.map((nd, i) => `
+            <circle cx="${pos[i].x}" cy="${pos[i].y}" r="17" fill="#141e33" stroke="${st.mat[i][i]?'#34d399':'#94a3b8'}" stroke-width="2.2"/>
+            <text x="${pos[i].x}" y="${pos[i].y+4}" text-anchor="middle" fill="#fff" font-size="13" font-weight="800">${nd}</text>
+          `).join('')}
+        </svg>`;
+    },
+    renderStatus(stage, st) {
+      const a = analyzeRel(st.mat);
+      const qText = a.isEquiv && stage.config.target === 'min_equiv' ? ' · A/G={{a,b,c}}' : '';
+      return `<span style="color:${a.ref?'#6ee7b7':'#fca5a5'};">반사:${a.ref?'O':'X'}</span>
+              <span style="color:${a.sym?'#6ee7b7':'#94a3b8'};">대칭:${a.sym?'O':'X'}</span>
+              <span style="color:${a.anti?'#fde047':'#94a3b8'};">반대칭:${a.anti?'O':'X'}</span>
+              <span style="color:${a.trans?'#6ee7b7':'#fca5a5'};">추이:${a.trans?'O':'X'}${qText}</span>`;
+    },
+    renderControls(stage, st, ctx) {
+      const nodes = stage.config.nodes, n = nodes.length;
+      const lockedSet = new Set((stage.config.locked || []).map(([i,j]) => `${i},${j}`));
+      let grid = `<div style="display:grid; grid-template-columns:22px repeat(${n},1fr); gap:5px;">`;
+      grid += `<div></div>` + nodes.map(x => `<div style="text-align:center; font-size:11px; font-weight:800; color:#94a3b8;">${x}</div>`).join('');
+      for (let i=0;i<n;i++) {
+        grid += `<div style="display:grid; place-items:center; font-size:11px; font-weight:800; color:#94a3b8;">${nodes[i]}</div>`;
+        for (let j=0;j<n;j++) {
+          const isLk = lockedSet.has(`${i},${j}`);
+          grid += `<button class="small-btn ${st.mat[i][j]?'primary':''}" style="min-height:42px; ${isLk?'border-color:#a78bfa;':''}"
+                    data-engine-action="tog-cell" data-i="${i}" data-j="${j}" ${isLk?'disabled':''}>
+                    ${isLk?'🔒':(st.mat[i][j]?nodes[i]+nodes[j]:'·')}
+                  </button>`;
+        }
+      }
+      grid += `</div>`;
+      return `<div class="card ${ctx.hintPulse?'hint-highlight':''}"><div class="card-head"><span>🎛️ 관계 행렬 터치 패드</span></div>${grid}</div>`;
+    },
+    handleAction(action, ds, stage, st) {
+      if (action === 'tog-cell') {
+        const i = Number(ds.i), j = Number(ds.j);
+        st.mat[i][j] = st.mat[i][j] ? 0 : 1;
+        return true;
+      }
+      return false;
+    },
+    validate(stage, st) {
+      const a = analyzeRel(st.mat);
+      const t = stage.config.target;
+      if (t === 'order') {
+        if (a.isOrder && st.mat.flat().reduce((x,y)=>x+y,0) > stage.config.nodes.length) {
+          return { ok: true, type: 'ok', msg: '🎉 부분순서(반사·반대칭·추이) 관계 완성!' };
+        }
+        return { ok: false, type: 'err', msg: '❌ 반사·반대칭·추이 3가지를 모두 켜고, 서로 다른 두 원소 사이의 순서쌍도 1개 이상 넣어 주세요!' };
+      }
+      if (t === 'min_equiv') {
+        const eq = JSON.stringify(st.mat) === JSON.stringify(stage.config.expectedMat);
+        if (a.isEquiv && eq) return { ok: true, type: 'ok', msg: '🎉 조건을 만족하는 최소 동치관계 및 몫집합(A/G) 완성!' };
+        return { ok: false, type: 'err', msg: a.isEquiv ? '👍 동치관계는 맞지만 최소 개수가 아니에요! 불필요한 화살표를 줄여 보세요.' : '❌ 아직 반사·대칭·추이가 모두 켜지지 않았습니다.' };
+      }
+      return { ok: false, type: 'err', msg: '조건을 확인해 주세요.' };
+    },
+    applyStep4Hint(stage, st) {
+      const n = stage.config.nodes.length;
+      for (let i=0;i<n;i++) st.mat[i][i] = 1;
+      if (stage.config.target === 'order') st.mat[0][1] = 1;
+    },
+    getCta() { return { text: '✅ 관계 성질 검증', style: '' }; }
+  });
+
+  /* ---------- ENGINE 5: HASSE DIAGRAM & DUALITY (Ch.4) ---------- */
+  AppRegistry.registerEngine('hasse_poset', {
+    initState() { return { dual: false, selected: [] }; },
+    renderVisual(stage, st) {
+      const cfg = stage.config;
+      const nodes = cfg.nodes, edges = cfg.edges;
+      const yOf = nd => st.dual ? 192 - nd.y : nd.y;
+      return `
+        <svg viewBox="0 0 280 176" style="width:100%; max-width:320px; height:auto;">
+          ${edges.map(([u, v]) => `<line x1="${nodes[u].x}" y1="${yOf(nodes[u])}" x2="${nodes[v].x}" y2="${yOf(nodes[v])}" stroke="#64748b" stroke-width="2.2"/>`).join('')}
+          ${nodes.map((nd, i) => {
+            const on = st.selected.includes(i);
+            return `<g data-engine-action="tog-node" data-idx="${i}" style="cursor:pointer;">
+              <circle cx="${nd.x}" cy="${yOf(nd)}" r="17" fill="${on?'#34d399':'#141e33'}" stroke="${on?'#ecfdf5':'#38bdf8'}" stroke-width="2.2"/>
+              <text x="${nd.x}" y="${yOf(nd)+4}" text-anchor="middle" fill="${on?'#0b1120':'#f8fafc'}" font-size="12.5" font-weight="900">${nd.lbl}</text>
+            </g>`;
+          }).join('')}
+        </svg>`;
+    },
+    renderStatus(stage, st) {
+      return `<span style="color:var(--primary);">선택: ${st.selected.map(i=>stage.config.nodes[i].lbl).join(', ') || '없음'}</span>
+              <span style="color:#c4b5fd;">${st.dual ? '🔄 쌍대 순서 (≥)' : '기본 순서 (≤)'}</span>`;
+    },
+    renderControls(stage, st, ctx) {
+      return `
+        <div class="card ${ctx.hintPulse?'hint-highlight':''}">
+          <div class="card-head">
+            <span>📍 노드 선택 (위 도표 또는 아래 버튼)</span>
+            <button class="small-btn" data-engine-action="tog-dual">🔄 쌍대 180° 뒤집기</button>
+          </div>
+          <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:6px;">
+            ${stage.config.nodes.map((nd, i) => `
+              <button class="opt-btn ${st.selected.includes(i)?'sel':''}" style="text-align:center;" data-engine-action="tog-node" data-idx="${i}">${nd.lbl}</button>
+            `).join('')}
+          </div>
+        </div>`;
+    },
+    handleAction(action, ds, stage, st) {
+      if (action === 'tog-dual') { st.dual = !st.dual; return true; }
+      if (action === 'tog-node') {
+        const i = Number(ds.idx), p = st.selected.indexOf(i);
+        if (p >= 0) st.selected.splice(p, 1); else st.selected.push(i);
+        return true;
+      }
+      return false;
+    },
+    validate(stage, st) {
+      const got = st.selected.slice().sort((a,b)=>a-b).join(',');
+      const exp = stage.config.expected.slice().sort((a,b)=>a-b).join(',');
+      if (got === exp) return { ok: true, type: 'ok', msg: '🎉 정확합니다! 하세 도표의 순서 구조를 완벽히 파악했습니다.' };
+      return { ok: false, type: 'err', msg: '❌ 선택한 원소가 목표 조건과 맞지 않습니다. 쌍대 180° 뒤집기도 활용해 보세요!' };
+    },
+    applyStep4Hint(stage, st) {
+      st.selected = stage.config.expected.slice();
+    },
+    getCta() { return { text: '✅ 순서 구조 검증', style: '' }; }
+  });
+
+  /* ---------- ACT 2 STAGE CATALOG (Ch.2~4, 6 Core Stages) ---------- */
+  AppRegistry.registerAct({
+    id: 'act2',
+    title: 'Act 2. 함수·관계·순서와 격자',
+    sub: 'Ch.2~4 · 사상·동치·하세도표·쌍대성',
+    stages: [
+      {
+        id: '2-1', chapter: 'Ch.2 함수', label: '2.2', shortTitle: '단사만 성립하는 함수',
+        engine: 'function_map', axiomTag: 'Def 2.6 · 2.7',
+        lesson: {
+          subtitle: '함수 f : A → B를 그래프(순서쌍 모임)로 엄밀하게 정의하기',
+          cards: [
+            { badge: '1. 개념 도입', heading: '규칙이 아니라 순서쌍 모임으로 정의된 함수', body: '핀터 2장은 "대응 규칙"이라는 모호한 말 대신, A×B의 부분모임 f 중 모든 x ∈ A가 단 하나의 y ∈ B에 대응하는(F1, F2) 모임을 함수로 정의합니다.' },
+            { badge: '2. 핵심 정의 · Def 2.6~2.8', heading: '단사(Injective) · 전사(Surjective)', formula: '단사: f(x₁)=f(x₂) ⇒ x₁=x₂  /  전사: ran f = B', body: '단사는 공역의 각 원소로 들어오는 화살표가 최대 1개(충돌 금지), 전사는 공역의 모든 원소가 최소 1개 이상 화살표를 받는(빈자리 금지) 성질입니다.' },
+            { badge: '3. 직관 비유', heading: '단사만 되고 전사는 안 되게 만들기', body: '출발 원소 2개, 도착 원소 3개일 때 서로 다른 곳에 화살표를 쏘면 충돌은 없지만(단사 O) 빈자리가 남습니다(전사 X).' }
+          ]
+        },
+        orig: 'A = {a, b}, B = {1, 2, 3}에 대하여 단사(Injective)이지만 전사(Surjective)는 아닌 함수 f : A → B를 구성하여라.',
+        easy: 'a와 b가 서로 다른 숫자로 가도록 화살표를 연결해 보세요. 공역 {1,2,3}에 빈자리가 1개 남으면 성공!',
+        hints: [
+          '단사 함수는 같은 도착지로 두 화살표가 모이면 안 됩니다.',
+          'a와 b를 서로 다른 숫자에 연결하세요.',
+          '도구 호출: 정의 2.6 — |A|=2 < |B|=3이면 어떤 함수도 전사가 될 수 없습니다.',
+          'a → 1, b → 2로 연결해 드렸어요. 바로 검증하세요!'
+        ],
+        debrief: {
+          why: '서로 다른 출발 원소가 서로 다른 도착 원소에 꽂히면 단사이며, 선택받지 못한 공역 원소가 남으면 전사가 아닙니다.',
+          how: ['f(a)=1, f(b)=2 지정 [F1, F2 만족]', '1≠2이므로 f(x₁)=f(x₂) ⇒ x₁=x₂ [단사 O]', '3 ∈ B에 대응하는 출발 원소가 없으므로 ran f ≠ B [전사 X]'],
+          caution: '전사 함수는 치역이 공역 전체와 같아야 합니다. 공역에 화살표 못 받은 원소가 하나라도 있으면 전사 실패입니다.',
+          next: '이 단사·전사·전단사 구분은 2.3절 역함수 존재 조건과 7장의 무한 대등성(A ≈ B) 정의로 그대로 이어집니다.',
+          example: '포함 함수 E_B : B → A (B ⊂ A)는 단사만 되고 전사는 안 되는 대표 예시입니다.',
+          takeaway: '단사는 "도착지 충돌 금지", 전사는 "도착지 빈자리 금지"로 기억하세요.',
+          links: [{rel:'역함수',target:'Ch.2.3 Thm 2.21',note:'전단사 ⇔ 역함수 존재'}, {rel:'크기비교',target:'Ch.7.2 대등성',note:'전단사 ⇔ 원소 수 같음'}]
+        },
+        quiz: { q: '함수 f : A → B가 역함수를 가지기 위한 필요충분조건은?', opts: ['전단사(단사 ∧ 전사)', '단사만', '전사만'], ans: 0 },
+        config: { mode: 'map', target: 'inj_only', domain: ['a','b'], codomain: ['1','2','3'], defaultMap: { 0:0, 1:0 }, hintMap: { 0:0, 1:1 } }
+      },
+      {
+        id: '2-3', chapter: 'Ch.2 함수', label: '2.2b', shortTitle: '전단사(일대일 대응) 짓기',
+        engine: 'function_map', axiomTag: 'Def 2.8 · Thm 2.21',
+        lesson: {
+          subtitle: '빈자리도 충돌도 없는 1:1 짝짓기',
+          cards: [
+            { badge: '1. 개념 도입', heading: '전단사 함수', body: '단사(충돌 없음)와 전사(빈자리 없음)를 동시에 만족하는 함수입니다.' },
+            { badge: '2. 핵심 정리', heading: '역함수 존재 조건', formula: 'f 전단사 ⇔ f⁻¹ 존재', body: '유한 집합에서는 정의역과 공역의 크기가 같을 때 전단사를 만들 수 있습니다.' },
+            { badge: '3. 게임 목표', heading: 'a, b를 1, 2에 1:1로 연결', body: '출발 원소 a, b가 각각 1, 2에 하나씩 대응하게 만드세요.' }
+          ]
+        },
+        orig: 'A = {a, b}, B = {1, 2}에서 전단사 함수 f : A → B를 구성하여라.',
+        easy: 'a→1, b→2 또는 a→2, b→1로 연결해 단사와 전사를 모두 O로 만드세요.',
+        hints: ['중복 도착지가 없어야 합니다.', '1과 2가 모두 선택되어야 합니다.', '도구 호출: 정의 2.8.', 'a→1, b→2로 맞춰드렸어요.'],
+        debrief: {
+          why: '각 원소가 서로 다른 도착지로 가고 모든 도착지가 선택되어 역함수가 존재합니다.',
+          how: ['f(a)=1, f(b)=2 설정', '단사 O, 전사 O', 'f⁻¹(1)=a, f⁻¹(2)=b'],
+          caution: '크기가 다른 두 유한 집합 사이에는 전단사가 존재할 수 없습니다.',
+          next: '7장 대등성(A ≈ B)의 기초가 됩니다.',
+          example: '항등함수 I_A는 대표적 전단사입니다.',
+          takeaway: '전단사 = 단사 ∧ 전사.',
+          links: [{rel:'대등성',target:'Ch.7.2 A ≈ B',note:'무한 크기 비교'}]
+        },
+        quiz: { q: '전단사 함수의 합성 (g ∘ f)는?', opts: ['전단사', '항상 상수함수', '정의 불가'], ans: 0 },
+        config: { mode: 'map', target: 'bij', domain: ['a','b'], codomain: ['1','2'], defaultMap: { 0:0, 1:0 }, hintMap: { 0:0, 1:1 } }
+      },
+      {
+        id: '2-2', chapter: 'Ch.2 함수', label: '2.4', shortTitle: '함정: 상(f̄)과 교집합',
+        engine: 'function_map', axiomTag: 'Caution · Fig.8',
+        lesson: {
+          subtitle: '역상(f̃)은 모든 연산을 보존하지만, 직접상(f̄)은 교집합을 깨뜨립니다!',
+          cards: [
+            { badge: '1. 개념 도입', heading: '상(Direct Image)과 역상(Inverse Image)', body: '부분모임 C ⊆ A를 화살표로 보낸 결과를 상 f̄(C), D ⊆ B로 들어오는 출발지를 모은 것을 역상 f̃(D)라 합니다.' },
+            { badge: '2. 핵심 주의 · 정리 2.31', heading: '직접상은 교집합(∩)에서 등호가 깨진다', formula: 'f̄(C ∩ D) ⊆ f̄(C) ∩ f̄(D)   (단, 등호는 일반적으로 거짓!)', body: '서로 다른 원소 a, b가 같은 값 y로 쏠 때, C={a}, D={b}이면 C∩D=∅이라 좌변은 ∅이지만, 우변은 {y}가 됩니다.' },
+            { badge: '3. 반례 포획 예고', heading: '단사가 아닌 함수에서 C와 D 고르기', body: 'a와 b가 모두 1로 모이는 함수에서 C와 D를 다르게 잡아 빨간 불일치 경보를 띄워 보세요.' }
+          ]
+        },
+        orig: 'a, b가 모두 1로 대응하고 c가 2로 대응하는 함수에서, f̄(C ∩ D) ≠ f̄(C) ∩ f̄(D)인 반례 C, D를 포획하여라.',
+        easy: '집합 C에는 a만, 집합 D에는 b만 켜서 좌변(∅)과 우변({1})이 달라지는 순간을 잡아 보세요!',
+        hints: [
+          'C∩D가 비어있거나 a, b를 서로 갈라놓아야 합니다.',
+          'a와 b가 모두 1로 가고 있으므로 C={a}, D={b}로 설정해 보세요.',
+          '도구 호출: 교재 Fig.8 — f가 단사일 때만 f̄(C∩D) = f̄(C)∩f̄(D)가 항상 성립합니다.',
+          'C={a}, D={b}로 세팅해 드렸어요. 바로 검증하세요!'
+        ],
+        debrief: {
+          why: '두 원소가 같은 값으로 합쳐지는(단사가 아닌) 함수에서는, 겹치지 않는 C와 D의 상이 우변에서 겹쳐 버립니다.',
+          how: ['C={a}, D={b} 설정 시 C ∩ D = ∅ ⇒ f̄(C ∩ D) = ∅', 'f̄(C) = {1}, f̄(D) = {1} ⇒ f̄(C) ∩ f̄(D) = {1}', '따라서 ∅ ≠ {1} 이므로 등호 불성립!'],
+          caution: '역상 f̃는 합·교·차집합을 예외 없이 보존하지만, 상 f̄는 교집합에서 단사 조건이 필요합니다.',
+          next: '연습문제 2.4 #8에서 "모든 C, D에 대해 등호 성립 ⇔ f는 단사"임을 증명합니다.',
+          example: 'f(x)=x²에서 C=[-2,0], D=[0,2]이면 C∩D={0} ⇒ f̄(C∩D)={0}, f̄(C)∩f̄(D)=[0,4].',
+          takeaway: '상(f̄)의 교집합 등호가 보이면 먼저 "단사인가?"부터 의심하세요.',
+          links: [{rel:'필요충분',target:'Ex 2.4 #8',note:'교집합 보존 ⇔ f는 단사'}, {rel:'치환공리',target:'Ch.2.6 공리 A9',note:'전사상의 크기가 집합임을 보증'}]
+        },
+        quiz: { q: '임의의 함수 f에서 항상 성립하는 것은?', opts: ['f̃(C ∩ D) = f̃(C) ∩ f̃(D)', 'f̄(C ∩ D) = f̄(C) ∩ f̄(D)', 'f̄(C - D) = f̄(C) - f̄(D)'], ans: 0 },
+        config: { mode: 'image_counter', domain: ['a','b','c'], codomain: ['1','2'], fixedMap: [0,0,1] }
+      },
+      {
+        id: '3-1', chapter: 'Ch.3 관계', label: '3.2', shortTitle: '순서관계 만들기',
+        engine: 'rel_matrix', axiomTag: 'Def 3.2 · 3.5',
+        lesson: {
+          subtitle: '동치관계와 순서관계의 유일한 차이는 "대칭 vs 반대칭"입니다',
+          cards: [
+            { badge: '1. 개념 도입', heading: '관계의 4대 기본 성질', body: 'A×A의 부분모임 G에 대해 반사(자기 루프), 대칭(양방향), 반대칭(서로 다른 두 점 사이 양방향 금지), 추이(직통 연결)를 따집니다.' },
+            { badge: '2. 핵심 정의 · Def 3.5', heading: '동치관계 vs 부분순서관계', formula: '순서관계 = 반사 ∧ 반대칭 ∧ 추이', body: '정수의 ≤처럼 x≤y이고 y≤x이면 반드시 x=y여야 하는 성질이 반대칭입니다.' },
+            { badge: '3. 실험 예고', heading: '3×3 행렬에서 순서관계 완성하기', body: '자기 루프를 모두 켜고, 서로 다른 두 원소 사이에 일방통행 화살표만 연결해 순서관계를 만들어 보세요.' }
+          ]
+        },
+        orig: 'S = {a, b, c} 위에 비자명한 순서관계(반사·반대칭·추이, 항등관계 제외)를 구성하여라.',
+        easy: '대각선(aa, bb, cc)을 다 켜고, ab 같은 일방통행 화살표를 하나 이상 켜서 상단 반사·반대칭·추이 LED를 맞추세요!',
+        hints: [
+          '반사율 때문에 aa, bb, cc는 반드시 켜야 합니다.',
+          '반대칭을 유지하려면 ab를 켰을 때 ba는 켜지 마세요.',
+          '도구 호출: 정의 3.5 — G ∩ G⁻¹ ⊆ I_A (정리 3.4(ii)).',
+          '자기 루프 3개와 (a,b)를 켜드렸어요. 바로 검증하세요!'
+        ],
+        debrief: {
+          why: '자기 자신과 같고(반사), 두 방향이 동시에 참이면 같은 원소이며(반대칭), 연쇄가 이어지면(추이) 부분순서가 됩니다.',
+          how: ['aa, bb, cc ∈ G [반사]', 'ab ∈ G 이고 ba ∉ G [반대칭]', 'a→b 외에 2단계 경로가 없거나 직통 존재 [추이]'],
+          caution: '대칭과 반대칭은 서로 정반대가 아닙니다! 항등관계 I_A는 대칭이면서 동시에 반대칭입니다.',
+          next: '이 부분순서관계가 4장 부분순서 모임(Poset), 하세 도표, 격자, 정렬모임의 출발점이 됩니다.',
+          example: '포함 관계 ⊆는 대표적인 부분순서관계이고, < (엄격한 순서)는 비반사·비대칭·추이입니다.',
+          takeaway: '동치=분할(같은 편 묶기), 순서=계층(위아래 줄 세우기)으로 구분하세요.',
+          links: [{rel:'계층도표',target:'Ch.4.1 하세 도표',note:'반사·추이를 생략한 순서 그림'}, {rel:'격자',target:'Ch.4.4 격자·부울대수',note:'상한·하한을 갖춘 순서'}]
+        },
+        quiz: { q: '대칭이면서 동시에 반대칭인 관계의 예는?', opts: ['항등관계 I_A = {(x,x)}', '전체관계 A×A (|A|≥2)', '엄격 순서 <'], ans: 0 },
+        config: { mode: 'matrix', target: 'order', nodes: ['a','b','c'], locked: [] }
+      },
+      {
+        id: '3-2', chapter: 'Ch.3 관계', label: '3.3', shortTitle: '최소 동치관계와 몫집합',
+        engine: 'rel_matrix', axiomTag: 'Thm 3.10 · 3.11',
+        lesson: {
+          subtitle: '동치관계 하나가 집합을 겹치지 않는 섬(몫집합 A/G)으로 쪼갭니다',
+          cards: [
+            { badge: '1. 개념 도입', heading: '분할과 동치관계의 1:1 대응', body: '동치관계 G로 같은 편 원소끼리 묶은 동치류 G_x들의 집합을 몫집합 A/G라고 합니다.' },
+            { badge: '2. 핵심 정리 · Thm 3.10~3.11', heading: '두 개의 연결 조건이 만드는 도미노', formula: '(a,b), (b,c) ∈ G  ⇒  모든 쌍이 연결되어 몫집합은 {{a,b,c}}', body: '잠겨 있는 화살표 (a,b), (b,c)에 반사·대칭·추이를 모두 채우면 세 원소가 한 섬으로 완전히 합쳐집니다.' },
+            { badge: '3. 조작 예고', heading: '3×3 패드에서 도미노 폐포 완성하기', body: '빠진 모든 화살표를 켜서 반사·대칭·추이 LED 3개를 초록불로 만들어 보세요.' }
+          ]
+        },
+        orig: 'S = {a, b, c}에서 (a, b), (b, c)를 포함하는 최소 동치관계 G를 구성하여라.',
+        easy: '잠긴 ab, bc를 포함해 반사·대칭·추이를 모두 만족하는 최소 화살표(총 9개)를 채워 보세요!',
+        hints: [
+          '반사율로 aa, bb, cc가 꼭 필요합니다.',
+          '대칭율로 ba, cb가, 추이율로 ac와 ca가 꼭 필요합니다.',
+          '도구 호출: 정리 3.11 — 세 원소가 같은 동치류 하나에 묶이면 원소는 3² = 9개입니다.',
+          '대각선 3개를 채워드렸어요. 나머지 방향 화살표를 켜 보세요.'
+        ],
+        debrief: {
+          why: 'a~b이고 b~c이면 추이율에 의해 a~c가 되므로 세 원소가 모두 한 동치류 {a,b,c}에 속합니다.',
+          how: ['aa, bb, cc 추가 [반사]', 'ba, cb 추가 [대칭]', 'a→b→c ⇒ ac, c→b→a ⇒ ca 추가 [추이]', '결과: G = S×S (9개), A/G = {{a,b,c}}'],
+          caution: '두 동치관계의 교집합은 항상 동치관계지만, 합집합은 추이율이 깨질 수 있습니다.',
+          next: '3.5절 표준 분해(r·s·t)와 8장 기수(대등류), 9장 서수 정의에 핵심적으로 쓰입니다.',
+          example: '정수에서 5로 나눈 나머지가 같은 동치관계의 몫집합 ℤ/G는 5개의 잉여류로 이루어집니다.',
+          takeaway: '동치류(섬) 크기가 n₁, n₂, …일 때 동치관계 원소 수는 ∑ n_i²개입니다.',
+          links: [{rel:'표준분해',target:'Ch.3.5 Thm 3.23',note:'f = t ∘ s ∘ r (전사·전단사·단사)'}, {rel:'크기정의',target:'Ch.8.1 대등류',note:'기수의 동치관계 직관'}]
+        },
+        quiz: { q: '원소 3개 집합에서 동치류 1개({{a,b,c}})에 대응하는 동치관계의 원소 수는?', opts: ['9개', '6개', '3개'], ans: 0 },
+        config: {
+          mode: 'matrix', target: 'min_equiv', nodes: ['a','b','c'], locked: [[0,1],[1,2]],
+          expectedMat: [[1,1,1],[1,1,1],[1,1,1]]
+        }
+      },
+      {
+        id: '4-1', chapter: 'Ch.4 부분순서 모임', label: '4.3', shortTitle: '극대 원소 vs 최대 원소',
+        engine: 'hasse_poset', axiomTag: 'Def 4.18 · 4.19',
+        lesson: {
+          subtitle: '위에 더 큰 것이 없다고 해서 꼭 "최대 원소"는 아닙니다!',
+          cards: [
+            { badge: '1. 개념 도입', heading: '하세(선) 도표 읽기', body: '선이 아래에서 위로 이어지면 x ≤ y를 뜻합니다. 연결된 선이 없으면 두 원소는 비교 불가능합니다.' },
+            { badge: '2. 핵심 정의 · Def 4.18~4.19', heading: '극대(Maximal) vs 최대(Greatest)', formula: '극대: x > m인 원소 없음  /  최대: 모든 x에 대해 a ≥ x', body: '극대 원소는 여러 개 있을 수 있지만, 최대 원소는 존재한다면 유일합니다.' },
+            { badge: '3. 쌍대성 체험', heading: '180° 뒤집으면 극대 ↔ 극소', body: '아래 [쌍대 180° 뒤집기] 버튼을 눌러 극대 원소가 어떻게 극소 원소로 바뀌는지 확인해 보세요.' }
+          ]
+        },
+        orig: '주어진 부분순서 집합의 하세 도표에서 모든 극대 원소(Maximal Elements)를 선택하여라.',
+        easy: '위쪽으로 이어진 선이 하나도 없는 꼭대기 원소 2개를 탭해서 선택하세요!',
+        hints: [
+          '최대 원소(모두보다 큰 하나)는 이 도표에 존재하지 않습니다.',
+          'a와 d 위로 올라가는 선이 있는지 확인해 보세요.',
+          '도구 호출: 정의 4.18 — 비교 불가능한 꼭대기가 여러 개면 모두 극대 원소입니다.',
+          '정답 노드 a, d를 표시해 드렸어요. 바로 검증하세요!'
+        ],
+        debrief: {
+          why: 'a와 d는 서로 비교할 수 없지만 각각 자기보다 엄격히 큰 원소가 없으므로 둘 다 극대 원소입니다.',
+          how: ['b, c는 위에 a 또는 d가 있어 극대가 아님', 'a 위에는 아무 원소도 없음 → 극대 O', 'd 위에는 아무 원소도 없음 → 극대 O (최대 원소는 없음)'],
+          caution: '전순서(일렬)에서는 극대=최대이지만, 부분순서에서는 극대가 여러 개여도 최대는 없을 수 있습니다.',
+          next: '5장 조른의 보조정리(Zorn’s Lemma)가 보장하는 것도 "최대"가 아닌 "극대 원소"의 존재입니다.',
+          example: '서로 다른 두 원소 {a, b}의 진부분집합 모임 {∅, {a}, {b}}에서 극대는 {a}, {b} 2개입니다.',
+          takeaway: '극대 = "내 위에 아무도 없음", 최대 = "내가 모두의 위에 있음".',
+          links: [{rel:'최대원리',target:'Ch.5.4 조른의 보조정리',note:'귀납적 집합의 극대 원소 존재'}, {rel:'상한하한',target:'Ch.4.4 격자(Lattice)',note:'두 원소의 sup/inf 정의'}]
+        },
+        quiz: { q: '부분순서 집합에서 최대 원소가 존재할 때 최대 원소의 개수는?', opts: ['유일하다 (1개)', '2개 이상 가능', '0개일 수도 있음'], ans: 0 },
+        config: {
+          nodes: [{lbl:'a',x:85,y:40},{lbl:'d',x:195,y:40},{lbl:'b',x:85,y:106},{lbl:'c',x:195,y:106},{lbl:'e',x:140,y:152}],
+          edges: [[0,2],[0,3],[1,2],[1,3],[2,4],[3,4]],
+          expected: [0, 1]
+        }
+      },
+      {
+        id: '4-2', chapter: 'Ch.4 부분순서 모임', label: '4.5', shortTitle: '정렬모임과 초한귀납법',
+        engine: 'hasse_poset', axiomTag: 'Def 4.49 · Thm 4.57',
+        lesson: {
+          subtitle: '모든 비지 않은 부분모임에 "최솟값"이 있으면 귀납법이 무한히 확장됩니다',
+          cards: [
+            { badge: '1. 개념 도입', heading: '정렬(Well-ordered)의 힘', body: '자연수 ℕ은 모든 비지 않은 부분집합이 최솟값을 가집니다. 반면 정수 ℤ나 실수 ℝ은 음수로 끝없이 내려갈 수 있어 최솟값이 없는 부분집합이 존재합니다.' },
+            { badge: '2. 핵심 정리 · Thm 4.57', heading: '초한귀납법(Transfinite Induction)', formula: '(∀y < x, P(y) 참 ⇒ P(x) 참)  ⇒  ∀x ∈ A, P(x) 참', body: '거짓인 원소가 하나라도 있다면 정렬성 때문에 "가장 작은 거짓 m"이 반드시 존재하고, 그보다 작은 y들은 모두 참이므로 모순이 생깁니다.' },
+            { badge: '3. 확인 문제', heading: '극소 원소(최솟값) 찾기', body: '아래 도표에서 모든 원소 아래에 있는 최솟값 원소를 선택해 보세요.' }
+          ]
+        },
+        orig: '주어진 하세 도표에서 최솟값(Least Element, 쌍대 180° 뒤집었을 때 최대 원소)을 선택하여라.',
+        easy: '가장 아래쪽에 있어 모든 원소로 위로 올라갈 수 있는 바닥 원소(e)를 탭하세요!',
+        hints: [
+          '모든 원소 x에 대해 b ≤ x를 만족하는 원소 b(최솟값)는 유일합니다.',
+          '도표 맨 아래에 있는 e를 확인해 보세요.',
+          '도구 호출: 정의 4.49 — 정렬 모임은 모든 비지 않은 부분모임이 최솟값을 가집니다.',
+          '정답 노드 e를 선택해 드렸어요. 바로 검증하세요!'
+        ],
+        debrief: {
+          why: '정렬 모임의 핵심은 "어디서 자르든 가장 작은 원소가 반드시 있다"는 것이며, 이 성질이 초한귀납법의 모순 도출을 가능하게 합니다.',
+          how: ['거짓인 모임 F = {x : ¬P(x)}가 비지 않다고 가정', '정렬성에 의해 F에 최솟값 m 존재', 'm보다 작은 모든 y는 참 ⇒ 가정에 의해 P(m)도 참 (모순!)'],
+          caution: '전순서(일렬)라고 해서 모두 정렬은 아닙니다. ℤ, ℚ, ℝ은 전순서이지만 정렬이 아닙니다.',
+          next: '5장의 정렬정리(모든 집합은 정렬 가능)와 9~10장 서수(Ordinal)·초한재귀의 핵심 엔진입니다.',
+          example: 'ℕ은 정렬이지만, ℤ의 부분집합 {-1, -2, -3, …}은 최솟값이 없어 정렬이 아닙니다.',
+          takeaway: '정렬 ⇒ 최솟값 존재 ⇒ "가장 작은 반례 m"으로 귀류법 가능!',
+          links: [{rel:'모든집합',target:'Ch.5.5 정렬정리',note:'선택공리와 동치'}, {rel:'순서숫자',target:'Ch.9 서수(Ordinal)',note:'정렬집합의 표준 대표'}]
+        },
+        quiz: { q: '다음 중 정렬(Well-ordered) 집합이 아닌 것은?', opts: ['정수 전체 ℤ (보통 순서)', '자연수 전체 ℕ (보통 순서)', '유한 집합 {1, 2, 3, 4}'], ans: 0 },
+        config: {
+          nodes: [{lbl:'a',x:85,y:40},{lbl:'d',x:195,y:40},{lbl:'b',x:85,y:106},{lbl:'c',x:195,y:106},{lbl:'e',x:140,y:152}],
+          edges: [[0,2],[0,3],[1,2],[1,3],[2,4],[3,4]],
+          expected: [4]
+        }
+      }
+    ]
+  });
+})();
+
+</script>
+
+<script>
+
+/* =========================================================================
+   PLUGIN: ACT 3 (Ch.5 ~ Ch.7) — Engine: ordinal_stepper (Von Neumann & Transfinite)
+   ========================================================================= */
+(() => {
+  'use strict';
+
+  AppRegistry.registerGlossary({
+    '선택공리(A10)': '모든 집합 A에 대해 공집합이 아닌 각 부분집합 B에서 대표 원소 r(B)∈B를 하나씩 뽑는 선택 함수가 존재한다는 공리.',
+    '조른의 보조정리': '모든 사슬이 상계를 가지는 부분순서 집합(귀납적 집합)은 적어도 하나의 극대 원소를 가진다는 명제. 선택공리와 동치.',
+    '정렬정리': '모든 집합(Set)은 적당한 순서관계를 부여해 정렬(Well-ordered) 집합으로 만들 수 있다는 정리. 선택공리와 동치.',
+    '후속자(n⁺)': 'n⁺ = n ∪ {n}. 폰 노이만 자연수에서 기존 집합 n에 자기 자신 {n}을 하나 추가하는 연산.',
+    '무한공리(A11)': '∅을 포함하고 X를 포함하면 X⁺도 포함하는 후속 집합(successor set)이 존재한다는 공리.',
+    '대등하다(A ≈ B)': '집합 A에서 B로의 전단사(일대일 대응) 함수가 존재하는 관계. 무한 집합의 크기를 비교하는 기준.',
+    '가산 집합': '자연수 전체 ω와 대등한(1:1로 짝지을 수 있는) 무한 집합(또는 유한 집합 포함).'
+  });
+
+  const esc = window.PinterCore.Utils.esc;
+
+  /* ---------- ENGINE 6: VON NEUMANN & ORDINAL STEPPER (Ch.6, Ch.9~10) ---------- */
+  AppRegistry.registerEngine('ordinal_stepper', {
+    initState(stage) {
+      return { n: 0, limitReached: false, extra: 0 };
+    },
+    renderVisual(stage, st) {
+      const cfg = stage.config;
+      if (cfg.mode === 'nat') {
+        const vals = ['∅', '{∅}', '{∅,{∅}}', '{∅,{∅},{∅,{∅}}}'];
+        const cur = st.n <= 3 ? vals[st.n] : `{0, 1, …, ${st.n - 1}}`;
+        return `
+          <div class="paradox-box safe" style="max-width:340px;">
+            <div style="font-size:11px; font-weight:800; color:var(--primary);">VON NEUMANN NATURAL NUMBER</div>
+            <div style="font-size:28px; font-weight:900; margin:4px 0;">${st.n}</div>
+            <div style="font-size:12px; color:#e0f2fe; word-break:break-all;">= ${esc(cur)}</div>
+            <div style="font-size:11px; color:#94a3b8; margin-top:5px;">원소 개수: ${st.n}개 · 추이적 집합(x∈n ⇒ x⊆n)</div>
+          </div>`;
+      }
+      // Ordinal arithmetic mode: 1+omega vs omega+1
+      const expr = cfg.order === '1_plus_w'
+        ? (st.limitReached ? '1 + ω = {•} + {0, 1, 2, …} = ω' : `1 + ${st.n} = {•, 0, …, ${st.n - 1}}`)
+        : (st.limitReached ? `ω + ${st.extra} = {0, 1, 2, …` + (st.extra > 0 ? `, ω${st.extra>1?`, …, ω+${st.extra-1}`:''}` : '') + '}' : `${st.n}`);
+      return `
+        <div class="paradox-box ${st.limitReached && cfg.order === 'w_plus_1' && st.extra > 0 ? 'safe' : ''}" style="max-width:340px;">
+          <div style="font-size:11px; font-weight:800; color:var(--accent);">ORDINAL ARITHMETIC BUILDER</div>
+          <div style="font-size:16px; font-weight:900; margin:8px 0;">${esc(expr)}</div>
+          <div style="font-size:11.5px; color:#cbd5e1;">
+            ${st.limitReached ? (cfg.order === '1_plus_w' ? '앞에 1개를 붙여도 순서형은 그대로 ω!' : '뒤에 1개를 붙이면 ω보다 엄격히 큰 ω+1!') : '후속자(+1) 또는 극한(∪ → ω) 버튼을 눌러 보세요.'}
+          </div>
+        </div>`;
+    },
+    renderStatus(stage, st) {
+      if (stage.config.mode === 'nat') {
+        return `<span style="color:var(--primary);">현재 자연수: ${st.n}</span><span style="color:#6ee7b7;">목표: ${stage.config.targetN} 만들기</span>`;
+      }
+      return `<span style="color:var(--accent);">극한 도달: ${st.limitReached ? 'ω' : '유한'}</span><span style="color:var(--primary);">추가(+1): ${st.extra}</span>`;
+    },
+    renderControls(stage, st, ctx) {
+      const cfg = stage.config;
+      if (cfg.mode === 'nat') {
+        return `
+          <div class="card ${ctx.hintPulse ? 'hint-highlight' : ''}">
+            <div class="card-head"><span>🏗️ 후속자 연산: n⁺ = n ∪ {n}</span></div>
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+              <button class="opt-btn" style="text-align:center;" data-engine-action="succ">➕ 후속자 (n⁺)</button>
+              <button class="opt-btn" style="text-align:center;" data-engine-action="reset-n">↩ 0 = ∅</button>
+            </div>
+          </div>`;
+      }
+      return `
+        <div class="card ${ctx.hintPulse ? 'hint-highlight' : ''}">
+          <div class="card-head"><span>∞ 초한 서수 연산 패드</span></div>
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+            <button class="opt-btn" style="text-align:center;" data-engine-action="limit">⋃ 극한 (ω 도달)</button>
+            <button class="opt-btn" style="text-align:center;" data-engine-action="succ">➕ 후속자 (+1)</button>
+          </div>
+        </div>`;
+    },
+    handleAction(action, ds, stage, st) {
+      if (action === 'succ') {
+        if (st.limitReached) st.extra++;
+        else st.n++;
+        return true;
+      }
+      if (action === 'limit') { st.limitReached = true; return true; }
+      if (action === 'reset-n') { st.n = 0; st.limitReached = false; st.extra = 0; return true; }
+      return false;
+    },
+    validate(stage, st) {
+      const cfg = stage.config;
+      if (cfg.mode === 'nat') {
+        if (st.n === cfg.targetN) return { ok: true, type: 'ok', msg: `🎉 자연수 ${cfg.targetN} = {0, 1, …, ${cfg.targetN - 1}} 구성 완료!` };
+        return { ok: false, type: 'err', msg: `❌ 현재 ${st.n}입니다. 후속자 연산을 눌러 목표 자연수 ${cfg.targetN}을 만들어 보세요!` };
+      }
+      if (cfg.order === 'w_plus_1' && st.limitReached && st.extra === 1) {
+        return { ok: true, type: 'ok', msg: '🎉 ω + 1 구성 완료! 1 + ω = ω 와 달리 ω + 1 ≠ ω (비가환성)!' };
+      }
+      if (cfg.order === 'w_plus_1' && !st.limitReached && st.n > 0) {
+        return { ok: false, type: 'warn', msg: '유한 단계에서 +1을 누르셨어요. 상단 ↩(보드 초기화)로 초기화한 뒤 [⋃ 극한 (ω 도달)] → [➕ 후속자 (+1)] 순서로 진행해 보세요!' };
+      }
+      return { ok: false, type: 'err', msg: '❌ 먼저 [⋃ 극한 (ω 도달)]을 누른 뒤, [➕ 후속자 (+1)]을 딱 1번 눌러 ω + 1을 만들어 보세요!' };
+    },
+    applyStep4Hint(stage, st) {
+      if (stage.config.mode === 'nat') st.n = stage.config.targetN;
+      else { st.limitReached = true; st.extra = 1; }
+    },
+    getCta() { return { text: '✅ 구성 결과 검증', style: '' }; }
+  });
+
+  /* ---------- ACT 3 STAGE CATALOG (Ch.5 ~ Ch.7, 3 Core Stages) ---------- */
+  AppRegistry.registerAct({
+    id: 'act3',
+    title: 'Act 3. 선택과 무한의 건설',
+    sub: 'Ch.5~7 · 선택공리·자연수 ω·대등성',
+    stages: [
+      {
+        id: '5-1', chapter: 'Ch.5 선택공리', label: '5.2~5.5', shortTitle: '선택공리와 4대 동치',
+        engine: 'axiom_lab', axiomTag: 'A10 · Thm 5.14~5.22',
+        lesson: {
+          subtitle: '무한 번의 임의 선택을 보증하는 비구성적 공리 A10',
+          cards: [
+            { badge: '1. 개념 도입', heading: '왜 선택공리(A10)가 필요한가?', body: '유한 번의 선택은 논리만으로 가능하지만, 서로소인 무한 개의 비지 않은 집합들에서 각각 원소를 하나씩 동시에 꺼내려면 새 공리(A10)가 필요합니다.' },
+            { badge: '2. 핵심 정리 · Ch.5.6', heading: '4대 동치 명제의 순환 증명', formula: '선택공리(A10) ⇔ 하우스도르프 극대원리 ⇔ 조른의 보조정리 ⇔ 정렬정리', body: '이 네 명제는 모두 논리적으로 완벽히 동치이며, 대수학의 벡터공간 기저 존재 증명에 조른의 보조정리가 널리 쓰입니다.' },
+            { badge: '3. 직관 확인', heading: '비구성적(Existential) 성격', body: '선택공리는 선택 함수를 "어떻게 만드는지" 알려주지 않고 오직 "적어도 하나 존재한다"고 선언합니다.' }
+          ]
+        },
+        orig: '핀터 5장에서 증명한 선택공리(A10)의 4대 동치 명제에 속하지 않는 것은 무엇인가?',
+        easy: '선택공리와 동치인 3가지(하우스도르프, 조른, 정렬정리)가 아닌 오답 1개를 골라 보세요!',
+        hints: [
+          'Ch.5.6 결론부의 화살표 순환을 떠올려 보세요.',
+          '실수의 완비성은 순서체 ℚ에서 ℝ을 정의할 때 나오는 해석학 공리입니다.',
+          '도구 호출: A10 ⇒ Hausdorff ⇒ Zorn ⇒ Well-ordering ⇒ A10.',
+          '정답 선택지를 표시해 드렸어요. 바로 검증하세요!'
+        ],
+        debrief: {
+          why: '선택공리, 하우스도르프 극대원리, 조른의 보조정리, 정렬정리는 서로를 증명할 수 있는 완전 동치 명제들입니다.',
+          how: ['A10 ⇒ 하우스도르프 극대원리 [Thm 5.14]', '하우스도르프 ⇒ 조른의 보조정리 [Thm 5.16]', '조른 ⇒ 정렬정리 [Thm 5.22] ⇒ A10'],
+          caution: '선택공리는 기존 공리계(ZF)에서 증명도 반박도 불가능합니다(11장 독립성 결과).',
+          next: '8장의 기수 비교(삼분법)와 9장의 서수 정렬에 선택공리가 핵심적으로 사용됩니다.',
+          example: '모든 벡터공간은 기저를 가진다(Ex 5.4 #9)는 조른의 보조정리로 증명합니다.',
+          takeaway: '조른의 보조정리는 "모든 사슬이 상계를 가지면 극대 원소가 존재한다"는 존재 정리입니다.',
+          links: [{rel:'기수비교',target:'Ch.8.3 기수 순서',note:'선택공리로 모든 기수가 비교 가능'}, {rel:'독립성',target:'Ch.11.3 코엔의 강제법',note:'ZF와 독립임을 증명'}]
+        },
+        quiz: { q: '선택공리가 보장하는 것은 무엇인가?', opts: ['선택 함수의 존재(Existential)', '선택 함수의 구체적 제작법(Constructive)', '모든 집합이 유한함'], ans: 0 },
+        config: {
+          mode: 'choice', visualTag: 'EQUIVALENTS OF AXIOM OF CHOICE',
+          visualFormula: 'AC ⇔ HMP ⇔ Zorn ⇔ WO',
+          visualSub: '5장의 4대 동치 명제에 속하지 않는 것을 고르세요',
+          choices: ['모든 실수 수열의 수렴 정리', '하우스도르프 극대원리', '조른의 보조정리', '정렬정리(Well-ordering Theorem)'],
+          ans: 0
+        }
+      },
+      {
+        id: '6-1', chapter: 'Ch.6 자연수', label: '6.1', shortTitle: '공집합에서 자연수 짓기',
+        engine: 'ordinal_stepper', axiomTag: 'A11 · Def 6.1',
+        lesson: {
+          subtitle: '아무것도 없는 공집합 ∅에서 0, 1, 2, 3, …을 창조하기',
+          cards: [
+            { badge: '1. 개념 도입', heading: '새 무정의 용어 없이 숫자 정의하기', body: '핀터는 0 = ∅으로 두고, 후속자 연산 n⁺ = n ∪ {n}을 반복해 자연수를 표준 집합으로 정의합니다.' },
+            { badge: '2. 핵심 정의 · A11 무한공리', heading: '가장 작은 후속 집합 ω', formula: '0 = ∅,  1 = {0},  2 = {0,1},  3 = {0,1,2},  ω = ⋂(모든 후속 집합)', body: '무한공리(A11)가 후속 집합의 존재를 보증하므로, 그 교집합인 자연수 전체 ω가 안전한 집합(Set)이 되며 페아노 공리 P1~P5를 모두 만족합니다.' },
+            { badge: '3. 조작 예고', heading: '후속자(+1) 버튼으로 3 만들기', body: '0 = ∅에서 출발해 후속자 버튼을 눌러 자연수 3 = {∅, {∅}, {∅,{∅}}}을 직접 건설해 보세요.' }
+          ]
+        },
+        orig: '후속자 연산 n⁺ = n ∪ {n}을 사용하여 공집합 ∅으로부터 자연수 3을 구성하여라.',
+        easy: '아래 [➕ 후속자 (n⁺)] 버튼을 3번 눌러 0 → 1 → 2 → 3을 만들고 검증하세요!',
+        hints: [
+          '0 = ∅ 입니다.',
+          '후속자 연산을 1번 누를 때마다 기존 집합에 자기 자신이 원소로 추가됩니다.',
+          '도구 호출: 정리 6.6 — 모든 자연수 n은 추이적 집합이며 원소 개수가 정확히 n개입니다.',
+          '자연수 3으로 맞춰드렸어요. 바로 검증하세요!'
+        ],
+        debrief: {
+          why: 'n = {0, 1, …, n-1}로 정의하면 원소 개수와 순서(< = ∈)가 동시에 깔끔하게 일치합니다.',
+          how: ['0 = ∅ (0개)', '1 = 0⁺ = {0} = {∅} (1개)', '2 = 1⁺ = {0, 1} (2개)', '3 = 2⁺ = {0, 1, 2} (3개)'],
+          caution: '0 ⊂ 1 ⊂ 2 ⊂ 3 이고 동시에 0 ∈ 1 ∈ 2 ∈ 3 입니다!',
+          next: '6.3절 재귀 정리와 9장 초한 서수(Ordinal) 구성으로 그대로 확장됩니다.',
+          example: 'ω는 모든 자연수의 집합이자 가장 작은 무한 서수입니다.',
+          takeaway: '자연수는 "개수"이자 "직전 자연수들의 집합"으로 설계되었습니다.',
+          links: [{rel:'수학적 귀납',target:'Ch.6.2 Thm 6.3',note:'ω의 부분집합 증명법'}, {rel:'무한 서수',target:'Ch.9 ω와 ω+1',note:'극한 단계로 무한 확장'}]
+        },
+        quiz: { q: '폰 노이만 자연수에서 3 ∈ 4의 참/거짓은?', opts: ['참 (3은 4={0,1,2,3}의 원소)', '거짓', '정의 불가'], ans: 0 },
+        config: { mode: 'nat', targetN: 3 }
+      },
+      {
+        id: '7-1', chapter: 'Ch.7 유한과 무한', label: '7.4', shortTitle: '가산 무한 vs 비가산 무한',
+        engine: 'axiom_lab', axiomTag: 'Ch.7.2 · 7.4',
+        lesson: {
+          subtitle: '모든 무한의 크기가 똑같지는 않습니다!',
+          cards: [
+            { badge: '1. 개념 도입', heading: '무한 집합의 대등성 (A ≈ B)', body: 'A와 B 사이에 전단사 함수가 존재하면 "대등하다(크기가 같다)"고 합니다. 자연수 ω와 짝수 2ℕ, 정수 ℤ, 유리수 ℚ는 모두 ω와 대등한 가산 무한 집합입니다.' },
+            { badge: '2. 핵심 결과 · 칸토어의 대각선', heading: '실수 ℝ과 멱집합 𝒫(ω)는 비가산!', formula: 'ω ≈ ℤ ≈ ℚ  ≺  ℝ ≈ 𝒫(ω)', body: '자연수로 번호를 매겨도 반드시 목록에 없는 실수가 남으므로 ℝ은 ω보다 엄격히 큰 무한입니다.' },
+            { badge: '3. 확인 문제', heading: '가산/비가산 구별하기', body: '자연수 ω와 대등한(가산) 집합이 아닌 것을 골라 보세요.' }
+          ]
+        },
+        orig: '다음 중 자연수 집합 ω와 대등하지 않은(즉, 비가산인) 집합은 무엇인가?',
+        easy: '번호표(0, 1, 2, …)로 하나씩 빠짐없이 셀 수 없는 "더 큰 무한"을 골라 보세요!',
+        hints: [
+          '정수 ℤ와 유리수 ℚ는 지그재그 배열로 번호를 매길 수 있습니다.',
+          '칸토어의 정리에 의해 |A| < |𝒫(A)| 입니다.',
+          '도구 호출: 정리 2.35 — 𝒫(ω)는 2^ω(실수 ℝ과 대등)와 일대일 대응됩니다.',
+          '정답 선택지를 표시해 드렸어요. 바로 검증하세요!'
+        ],
+        debrief: {
+          why: '자연수의 멱집합 𝒫(ω)는 어떤 함수로도 ω와 전단사 대응이 불가능하므로 비가산 무한입니다.',
+          how: ['ℤ: 0, 1, -1, 2, -2, …로 번호 부여 가능 [가산]', 'ℚ: 분자·분모 격자를 대각선으로 순회 [가산]', '𝒫(ω): 칸토어의 대각선 논법으로 번호 누락 증명 [비가산]'],
+          caution: '무한 집합은 진부분집합과 크기가 같을 수 있습니다(데데킨트 무한). 예: ℕ ≈ 2ℕ.',
+          next: '8장의 무한 기수 산술(ℵ₀, 2^ℵ₀)과 9장의 연속체 가설(CH)로 이어집니다.',
+          example: '구간 (0, 1) 안의 실수 개수는 직선 전체 ℝ의 실수 개수와 같습니다.',
+          takeaway: 'ω ≈ ℤ ≈ ℚ(가산) < 𝒫(ω) ≈ ℝ(비가산)!',
+          links: [{rel:'기수산술',target:'Ch.8 무한 기수',note:'ℵ₀ + ℵ₀ = ℵ₀ < 2^ℵ₀'}, {rel:'독립성',target:'Ch.9·11 연속체 가설',note:'ℵ₁ = 2^ℵ₀ 인가?'}]
+        },
+        quiz: { q: '자연수 ω와 진부분집합인 짝수 전체 2ω의 크기 관계는?', opts: ['크기가 같다 (ω ≈ 2ω)', 'ω가 더 크다', '비교 불가'], ans: 0 },
+        config: {
+          mode: 'choice', visualTag: 'CANTOR CARDINALITY CHECK',
+          visualFormula: 'ω ≈ ℤ ≈ ℚ   vs   𝒫(ω) ≈ ℝ',
+          visualSub: '가산 무한(번호 매기기 가능)이 아닌 비가산 집합을 고르세요',
+          choices: ['자연수의 멱집합 𝒫(ω)', '정수 전체 집합 ℤ', '유리수 전체 집합 ℚ', '짝수 자연수 전체 2ω'],
+          ans: 0
+        }
+      }
+    ]
+  });
+})();
+
+</script>
+
+<script>
+
+/* =========================================================================
+   PLUGIN: ACT 4 (Ch.8 ~ Ch.11) — Transfinite Arithmetic & Metamathematics
+   ========================================================================= */
+(() => {
+  'use strict';
+
+  AppRegistry.registerGlossary({
+    '기수(Cardinal, A12)': '집합의 크기 자체를 대표하는 표준 집합. A ≈ B ⇔ |A| = |B|.',
+    '서수(Ordinal, A13)': '정렬(Well-ordered) 집합의 순서형을 대표하는 표준 집합. 모든 서수 모임(OR)은 고유 모임이다.',
+    '연속체 가설(CH)': '가산 무한 기수 ℵ₀와 실수의 기수 2^ℵ₀ 사이에 다른 무한 기수가 없다는 명제(ℵ₁ = 2^ℵ₀). ZFC와 독립.',
+    '초한재귀': '정렬된 서수 전체에 대해 0단계·후속자 단계(α+1)·극한 단계(λ)로 함수를 정의하는 원리.',
+    '구성가능 우주(L)': '괴델이 정의한 ZFC + GCH를 만족하는 내부 모형.',
+    '독립성(Independence)': '어떤 명제가 주어진 공리계에서 증명도 반박도 불가능한 상태(예: AC, CH).'
+  });
+
+  AppRegistry.registerAct({
+    id: 'act4',
+    title: 'Act 4. 초한 세계와 메타수학',
+    sub: 'Ch.8~11 · 기수·서수·초한재귀·독립성',
+    stages: [
+      {
+        id: '8-1', chapter: 'Ch.8 기수 산술', label: '8.4', shortTitle: '무한 기수의 덧셈과 곱셈',
+        engine: 'axiom_lab', axiomTag: 'A12 · Ch.8.4',
+        lesson: {
+          subtitle: '무한 기수에서는 더하기(+)와 곱하기(×)가 "둘 중 큰 쪽"으로 흡수됩니다!',
+          cards: [
+            { badge: '1. 개념 도입', heading: '기수 공리(A12)와 무한 크기', body: '유한 집합에서는 2 + 3 = 5로 커지지만, 무한 기수 κ, μ에서는 둘 중 하나 이상이 무한일 때 κ + μ = κ · μ = max(κ, μ)가 성립합니다.' },
+            { badge: '2. 핵심 공식 · Ch.8.4', heading: '가장 작은 무한 기수 ℵ₀의 연산', formula: 'ℵ₀ + ℵ₀ = ℵ₀,   ℵ₀ · ℵ₀ = ℵ₀   <   2^ℵ₀', body: '무한 기수의 크기를 진정으로 키우는 연산은 덧셈이나 곱셈이 아니라 거듭제곱(2^κ, 즉 멱집합)입니다.' },
+            { badge: '3. 직관 확인', heading: '다음 중 ℵ₀보다 엄격히 큰 기수는?', body: '유한·가산 연산과 멱집합 거듭제곱의 차이를 구별해 보세요.' }
+          ]
+        },
+        orig: '무한 기수 산술(Ch.8.4)에서 ℵ₀(가산 무한)보다 엄격히 큰 기수는 무엇인가?',
+        easy: 'ℵ₀를 아무리 더하거나 곱해도 그대로 ℵ₀입니다. 진짜로 더 큰 무한을 만드는 연산을 골라 보세요!',
+        hints: [
+          'ℵ₀ + ℵ₀ = ℵ₀이고, ℵ₀ · ℵ₀ = ℵ₀입니다.',
+          '칸토어의 정리에 의해 모든 기수 κ에 대해 κ < 2^κ 입니다.',
+          '도구 호출: 정리 2.35 — |𝒫(ω)| = 2^ℵ₀ > ℵ₀.',
+          '정답 선택지를 표시해 드렸어요. 바로 검증하세요!'
+        ],
+        debrief: {
+          why: '무한 기수는 덧셈과 곱셈으로 크기가 늘어나지 않고 오직 지수(멱집합 2^κ)로만 엄격히 커집니다.',
+          how: ['ℵ₀ + ℵ₀ = ℵ₀ (짝수와 홀수의 합집합)', 'ℵ₀ · ℵ₀ = ℵ₀ (ℕ×ℕ의 대각선 번호 매기기)', 'ℵ₀ < 2^ℵ₀ (칸토어의 정리)'],
+          caution: '기수 ℵ₀ + ℵ₀ = ℵ₀와 달리, 서수 ω + ω는 ω보다 엄격히 큽니다!',
+          next: '9장의 서수 연산(1+ω = ω ≠ ω+1)과 연속체 가설(ℵ₁ = 2^ℵ₀)로 직결됩니다.',
+          example: '실수 직선의 기수 |ℝ| = 2^ℵ₀ = c입니다.',
+          takeaway: '기수: max(κ, μ) 흡수 / 지수: κ < 2^κ 도약!',
+          links: [{rel:'서수비교',target:'Ch.9.2 서수 연산',note:'기수는 교환 가능, 서수는 비가환'}, {rel:'CH',target:'Ch.9.4 연속체 가설',note:'ℵ₁과 2^ℵ₀의 관계'}]
+        },
+        quiz: { q: 'ℵ₀ · ℵ₀ 의 값은?', opts: ['ℵ₀', '2^ℵ₀', 'ℵ₁'], ans: 0 },
+        config: {
+          mode: 'choice', visualTag: 'INFINITE CARDINAL ARITHMETIC',
+          visualFormula: 'ℵ₀ + ℵ₀ = ℵ₀,   ℵ₀ · ℵ₀ = ℵ₀,   ℵ₀ < ?',
+          visualSub: '가산 무한 ℵ₀보다 엄격히 큰 기수를 고르세요',
+          choices: ['2^ℵ₀', 'ℵ₀ + 1', 'ℵ₀ + ℵ₀', 'ℵ₀ · ℵ₀'],
+          ans: 0
+        }
+      },
+      {
+        id: '9-1', chapter: 'Ch.9 서수 산술', label: '9.2', shortTitle: '서수 비가환성: ω + 1 짓기',
+        engine: 'ordinal_stepper', axiomTag: 'A13 · Ch.9.2',
+        lesson: {
+          subtitle: '무한에서는 앞에 1을 붙인 것(1+ω)과 뒤에 1을 붙인 것(ω+1)이 다릅니다!',
+          cards: [
+            { badge: '1. 개념 도입', heading: '크기(기수)가 아닌 순서(서수)', body: '서수(Ordinal)는 정렬 집합의 "줄 선 모양(순서형)"을 나타냅니다. 1 + ω는 자연수 줄 앞에 점 하나를 끼운 것이므로 모양이 그대로 ω와 동형입니다.' },
+            { badge: '2. 핵심 정리 · Ch.9.2', heading: '서수 덧셈은 교환법칙이 성립하지 않는다', formula: '1 + ω = ω   ≠   ω + 1', body: 'ω + 1은 자연수 줄 맨 뒤에 점 하나를 붙인 것이므로 최댓값이 생깁니다. ω는 최댓값이 없으므로 두 정렬 집합은 동형일 수 없습니다!' },
+            { badge: '3. 조작 예고', heading: 'ω 극한 도달 후 +1로 ω + 1 완성하기', body: '먼저 [⋃ 극한 (ω 도달)]을 누른 뒤, [➕ 후속자 (+1)]을 딱 1번 눌러 ω + 1을 만들어 보세요.' }
+          ]
+        },
+        orig: '극한 연산과 후속자 연산을 이용해 가장 작은 무한 서수 ω보다 엄격히 큰 ω + 1을 구성하여라.',
+        easy: '아래 [⋃ 극한 (ω 도달)] → [➕ 후속자 (+1)] 순서로 눌러 ω + 1을 만든 뒤 검증하세요!',
+        hints: [
+          '먼저 무한 극한 ω에 도달해야 합니다.',
+          'ω에 도달한 뒤 후속자(+1)를 한 번 누르면 맨 뒤에 새 최댓값 원소 ω가 추가됩니다.',
+          '도구 호출: 서수 공리(A13) — 1+ω = ω ≠ ω+1.',
+          'ω + 1로 세팅해 드렸어요. 바로 검증하세요!'
+        ],
+        debrief: {
+          why: 'ω에는 최댓값이 없지만 ω + 1에는 최댓값(ω)이 존재하므로 두 서수의 순서형이 다릅니다.',
+          how: ['1 + ω = {•, 0, 1, 2, …} ≅ ω', 'ω + 1 = {0, 1, 2, …, ω} (최댓값 ω 존재)', '따라서 1 + ω ≠ ω + 1 (비가환성)'],
+          caution: '기수로는 |ω| = |ω + 1| = ℵ₀로 같지만, 서수로는 ω < ω + 1입니다.',
+          next: '10장의 초한재귀, 엡실론 수(ε₀ = ω^ε₀), 도달불가능 기수로 확장됩니다.',
+          example: 'ω · 2 = ω + ω ≠ 2 · ω = ω 입니다.',
+          takeaway: '서수 덧셈·곱셈은 항상 "오른쪽에 무엇을 붙였는지"가 핵심입니다.',
+          links: [{rel:'초한재귀',target:'Ch.10.1 Transfinite',note:'0 · α+1 · 극한 λ 3단계 정의'}, {rel:'부동점',target:'Ch.10.4 엡실론 수',note:'ω^ε = ε를 만족하는 서수'}]
+        },
+        quiz: { q: '다음 중 서수 연산으로 옳은 등식은?', opts: ['1 + ω = ω', 'ω + 1 = ω', '2 · ω = ω · 2'], ans: 0 },
+        config: { mode: 'ordinal', order: 'w_plus_1' }
+      },
+      {
+        id: '9-2', chapter: 'Ch.9 서수 산술', label: '9.2b', shortTitle: '자연수 구성 복습 (ω)',
+        engine: 'ordinal_stepper', axiomTag: 'Def 6.1 · Ch.9.1',
+        lesson: {
+          subtitle: '후속자 연산으로 자연수 4를 직접 구성하기',
+          cards: [
+            { badge: '1. 개념 도입', heading: '유한 서수 = 자연수', body: '0 = ∅, 1 = {0}, 2 = {0,1}, 3 = {0,1,2}, 4 = {0,1,2,3}.' },
+            { badge: '2. 핵심 정리', heading: '극한 전 유한 계단', formula: 'n⁺ = n ∪ {n}', body: '극한 서수 ω에 이르기 전 모든 자연수는 후속자 연산으로 얻습니다.' },
+            { badge: '3. 게임 목표', heading: '자연수 4 만들기', body: '후속자 버튼을 4번 눌러 4를 완성하세요.' }
+          ]
+        },
+        orig: '후속자 연산을 반복해 자연수 4를 구성하여라.',
+        easy: '[➕ 후속자 (n⁺)]를 4번 눌러 4를 만드세요.',
+        hints: ['0에서 시작합니다.', '4번 누르면 됩니다.', '도구 호출: 정의 6.1.', '4로 맞춰드렸어요.'],
+        debrief: {
+          why: '유한 서수는 자연수 ω의 원소와 일치합니다.',
+          how: ['0→1→2→3→4', '원소 4개 확인', '검증 완료'],
+          caution: '4는 {0,1,2,3}이므로 원소 개수가 4개입니다.',
+          next: '10장 초한재귀로 이어집니다.',
+          example: 'n ∈ ω ⇒ n⁺ ∈ ω.',
+          takeaway: '유한 서수 = 자연수.',
+          links: [{rel:'초한재귀',target:'Ch.10.1 Transfinite',note:'극한 λ 확장'}]
+        },
+        quiz: { q: '자연수 4의 원소 개수는?', opts: ['4개', '3개', '5개'], ans: 0 },
+        config: { mode: 'nat', targetN: 4 }
+      },
+      {
+        id: '10-1', chapter: 'Ch.10 초한재귀', label: '10.1', shortTitle: '초한재귀 3단계 규칙',
+        engine: 'axiom_lab', axiomTag: 'Ch.10.1 · Transfinite Recursion',
+        lesson: {
+          subtitle: '유한 귀납법·재귀를 서수 전체로 확장하는 3단계 규칙',
+          cards: [
+            { badge: '1. 개념 도입', heading: '왜 3단계가 필요한가?', body: '유한 자연수 ω에서는 0과 n⁺만 있으면 되지만, 초한 서수에는 ω 같은 극한 서수가 등장하므로 극한 단계(λ) 규칙이 추가됩니다.' },
+            { badge: '2. 핵심 구조', heading: '초한재귀의 3조항', formula: 'F(0) = c,  F(α⁺) = G(F(α)),  F(λ) = ⋃_{β<λ} F(β)', body: '시작값, 후속자 전이, 극한 서수에서의 누적 합집합이 모두 정해져야 초한 함수가 유일하게 결정됩니다.' },
+            { badge: '3. 확인 문제', heading: '극한 서수 λ에서의 정의 선택', body: '아래에서 극한 서수 λ에 대응하는 초한재귀 규칙을 골라 보세요.' }
+          ]
+        },
+        orig: '초한재귀(Transfinite Recursion)에서 극한 서수 λ에 대한 정의 규칙으로 옳은 것은?',
+        easy: 'ω 같은 극한 서수에서 그보다 작은 서수들 β < λ의 값을 합쳐 만드는 규칙을 고르세요!',
+        hints: [
+          '극한 서수는 직전 서수가 없습니다.',
+          'β < λ인 모든 값들의 합집합을 취합니다.',
+          '도구 호출: Ch.10.1 — F(λ) = ⋃_{β<λ} F(β).',
+          '정답 선택지를 선택해 드렸어요. 바로 검증하세요!'
+        ],
+        debrief: {
+          why: '극한 서수는 이전 단계가 없으므로 그 아래 모든 서수들의 결과를 누적 합집합으로 이어 붙입니다.',
+          how: ['기저: F(0) = c', '후속자: F(α⁺) = G(F(α))', '극한: F(λ) = ⋃_{β<λ} F(β)'],
+          caution: '후속자 규칙만으로는 ω 이후의 값을 정의할 수 없습니다.',
+          next: '11장 구성가능 우주(L)의 계층 L_α 정의가 바로 초한재귀의 대표 사례입니다.',
+          example: '서수 지수 ω^λ (극한 λ)는 lim_{β<λ} ω^β로 정의됩니다.',
+          takeaway: '초한재귀 = 기저(0) + 후속자(α⁺) + 극한(λ).',
+          links: [{rel:'모형구성',target:'Ch.11.5 구성가능 우주',note:'L_α 계층 정의'}, {rel:'독립성',target:'Ch.11.3 코엔 강제법',note:'메타수학 완결'}]
+        },
+        quiz: { q: '초한재귀에서 극한 서수 λ에 필요한 조건은?', opts: ['λ보다 작은 서수들의 누적 합집합', '직전 서수 λ-1의 값', '유한 집합의 크기'], ans: 0 },
+        config: {
+          mode: 'choice', visualTag: 'TRANSFINITE RECURSION',
+          visualFormula: 'F(λ) = ?   (λ는 극한 서수)',
+          visualSub: '초한재귀의 극한 단계 규칙을 선택하세요',
+          choices: ['⋃_{β < λ} F(β)', 'F(λ - 1) + 1', 'F(0) ∩ F(λ)', '∅'],
+          ans: 0
+        }
+      },
+      {
+        id: '11-1', chapter: 'Ch.11 무모순성과 독립성', label: '11.3~11.6', shortTitle: '괴델과 코엔의 독립성',
+        engine: 'axiom_lab', axiomTag: 'Ch.11.3 · 11.6',
+        lesson: {
+          subtitle: '수학에는 "참도 거짓도 증명할 수 없는" 명제가 존재합니다',
+          cards: [
+            { badge: '1. 개념 도입', heading: '모형(Model)을 통한 무모순성 증명', body: '괴델은 구성가능 우주(L)라는 내부 모형을 만들어 ZF가 무모순이면 ZF + AC + GCH도 무모순임을 보였습니다.' },
+            { badge: '2. 핵심 결과 · Ch.11.3', heading: '코엔의 강제법(Forcing)과 독립성', formula: 'Con(ZF) ⇒ Con(ZF+AC+CH) ∧ Con(ZF+¬CH)', body: '1963년 폴 코엔이 강제법으로 ¬CH를 만족하는 모형을 구성함으로써, 연속체 가설(CH)은 ZFC와 완전히 독립임이 밝혀졌습니다.' },
+            { badge: '3. 마무리 질문', heading: '괴델의 불완전성 정리와 메타수학', body: '유클리드의 평행선 공준처럼, 선택공리(AC)와 연속체 가설(CH)은 현대 집합론의 열린 선택지입니다.' }
+          ]
+        },
+        orig: '핀터 11장(Ch.11)의 괴델·코엔 결과를 종합할 때, 연속체 가설(CH)과 ZFC 공리계의 관계로 옳은 것은?',
+        easy: '괴델과 코엔이 함께 증명해 낸 연속체 가설(CH)의 논리적 지위를 골라 보세요!',
+        hints: [
+          '괴델은 CH가 ZFC와 모순되지 않음(반박 불가)을 보였습니다.',
+          '코엔은 ¬CH도 ZFC와 모순되지 않음(증명 불가)을 보였습니다.',
+          '도구 호출: Ch.11.3 — 두 결과를 합치면 "독립(Independent)"입니다.',
+          '정답 선택지를 표시해 드렸어요. 대장정의 마지막 스테이지를 완료하세요!'
+        ],
+        debrief: {
+          why: 'ZFC가 무모순이라면 ZFC+CH도, ZFC+¬CH도 모두 무모순이므로 CH는 ZFC에서 증명도 반박도 불가능한 독립 명제입니다.',
+          how: ['괴델(1938): 구성가능 우주 L ⊨ ZFC + CH ⇒ CH 반박 불가', '코엔(1963): 강제법 모형 M ⊨ ZFC + ¬CH ⇒ CH 증명 불가', '결론: CH는 ZFC로부터 독립적이다 [Ch.11.3]'],
+          caution: '"증명 불가능"이 곧 "거짓"을 뜻하는 것은 아닙니다. 공리계가 결정하지 못하는 열린 명제라는 뜻입니다.',
+          next: '축하합니다! 핀터 『A Book of Set Theory』 Act 1 ~ Act 4(Ch.0~11)의 핵심 구조를 모두 완주했습니다.',
+          example: '기하학에서 유클리드의 5공준(평행선 공준)이 나머지 공리들과 독립인 것과 같은 현상입니다.',
+          takeaway: '공리계는 고정된 절대 진리가 아니라, 어떤 세계(모형)를 연구할지 정하는 출발점입니다.',
+          links: [{rel:'전체완주',target:'Act 1~4 복습 덱',note:'SRS 간격 반복으로 장기 기억화'}, {rel:'기하비유',target:'Ch.0.3 비유클리드 기하',note:'평행선 공준의 독립성'}]
+        },
+        quiz: { q: 'ZFC 공리계에서 ¬CH를 만족하는 모형을 구성해 CH의 독립성을 완성한 수학자는?', opts: ['폴 코엔 (Paul Cohen)', '게오르크 칸토어', '버트런드 러셀'], ans: 0 },
+        config: {
+          mode: 'choice', visualTag: 'INDEPENDENCE RESULT (GÖDEL & COHEN)',
+          visualFormula: 'Con(ZFC) ⇒ CH는 증명도 반박도 불가',
+          visualSub: '구성가능 우주(L)와 강제법(Forcing)이 밝힌 CH의 지위',
+          choices: ['CH는 ZFC로부터 독립적이다 (Independent)', 'CH는 ZFC에서 참으로 증명된다', 'CH는 ZFC에서 거짓으로 반박된다', 'CH는 모순을 일으킨다'],
+          ans: 0
+        }
+      }
+    ]
+  });
+})();
+
+</script>
+
+
+<script>
+  window.PinterCore.boot();
+</script>
+<script>
+  if ('serviceWorker' in navigator && location.protocol.indexOf('http') === 0) {
+    window.addEventListener('load', function () {
+      navigator.serviceWorker.register('./sw.js').catch(function () {});
+    });
+  }
+</script>
+</body>
+</html>
