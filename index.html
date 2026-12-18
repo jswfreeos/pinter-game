@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
 <meta name="theme-color" content="#0b1120" />
 <meta name="apple-mobile-web-app-capable" content="yes" />
-<title>핀터 공리적 집합론 — 완전판 (Act 1~4 · Ch.0~11 · v2.4)</title>
+<title>핀터 공리적 집합론 — 완전판 (Act 1~4 · Ch.0~11 · v2.6)</title>
 <style>
   :root {
     --bg: #0b1120;
@@ -436,11 +436,10 @@
   }
   .sym-toast.open { display: block; }
   .hidden { display: none !important; }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition: none !important; }
+  }
 </style>
-<link rel="manifest" href="manifest.json" />
-<link rel="icon" href="icons/icon-192.png" />
-<link rel="apple-touch-icon" href="icons/icon-192.png" />
-<meta name="mobile-web-app-capable" content="yes" />
 </head>
 <body>
 
@@ -453,11 +452,11 @@
       <span style="opacity:.7;">▾</span>
     </button>
     <div class="top-icons">
-      <button class="icon-btn" id="reviewBtn" data-action="open-sheet" data-sheet="reviewSheet" title="SRS 복습 덱">
+      <button class="icon-btn" id="reviewBtn" data-action="open-sheet" data-sheet="reviewSheet" title="SRS 복습 덱" aria-label="SRS 복습 덱">
         🔁 <span class="due-dot" id="dueBadge" style="display:none;">0</span>
       </button>
-      <button class="icon-btn" data-action="reset-board" title="보드 초기화">↩</button>
-      <button class="icon-btn" data-action="open-sheet" data-sheet="dictSheet" title="기호·용어 사전">📖</button>
+      <button class="icon-btn" data-action="reset-board" title="보드 초기화" aria-label="보드 초기화">↩</button>
+      <button class="icon-btn" data-action="open-sheet" data-sheet="dictSheet" title="기호·용어 사전" aria-label="기호·용어 사전">📖</button>
       <button class="icon-btn" data-action="open-sheet" data-sheet="codexSheet" title="도감·챕터 해금" aria-label="도감 및 챕터 해금">🗂️</button>
     </div>
   </header>
@@ -1716,7 +1715,7 @@
           takeaway: '역설이 나오면 "모임이 없다"고 단정하지 말고, "그 모임이 원소(집합(Set))가 될 수 있는가?"를 먼저 점검하세요.',
           links: [{rel:'안전장치',target:'Ch.1.7 공리 A3~A7',note:'원소(집합)가 될 수 있는 크기 제한'}, {rel:'고유모임',target:'Ch.9 서수 모임 (OR)',note:'너무 거대한 모임이 집합이 아닌 이유'}]
         },
-        quiz: { q: '핀터 교재의 공리계에서 러셀 모임 S = {x : x ∉ x}의 정체는?', opts: ['고유 모임(Proper Class)', '공집합(∅)', '유한 집합(Set)'], ans: 0 },
+        quiz: { q: '핀터 교재의 공리계에서 러셀 모임 S = {x : x ∉ x}의 정체는?', opts: ['고유 모임(Proper Class)', '원소가 하나도 없는 공집합(∅)', '원소가 될 수 있는 유한 집합(Set)'], ans: 0 },
         config: {
           mode: 'paradox', boomText: '💥 모순 발생! (S ∈ S ⇔ S ∉ S)', visualTag: 'RUSSELL PARADOX SIMULATOR',
           visualFormula: 'S = { x : x는 원소이고 x ∉ x }',
@@ -2089,7 +2088,7 @@
           takeaway: '교집합(∩)은 순서쌍의 각 성분(x, y)을 독립적으로 분리해도 동치가 유지됩니다.',
           links: [{rel:'무한 확장',target:'Ch.2.5 무한 곱 ∏ A_i',note:'성분별 교집합 성질 계승'}, {rel:'동치 교집합',target:'Ch.3.2 ℛ₁ ∩ ℛ₂',note:'성질 보존의 직관적 모델'}]
         },
-        quiz: { q: '(A × B) ∩ (C × D) = (A ∩ C) × (B ∩ D)가 항상 참인 이유는?', opts: ['모든 조건이 AND(∧)로 연결되어 재배치가 가능해서', '유한 집합일 때만', 'A = C일 때만'], ans: 0 },
+        quiz: { q: '(A × B) ∩ (C × D) = (A ∩ C) × (B ∩ D)가 항상 참인 이유는?', opts: ['모든 조건이 AND(∧)로 연결되어 재배치가 가능해서', 'A, B, C, D가 모두 유한 집합일 때만', 'A = C이고 B = D인 특수한 경우에만'], ans: 0 },
         config: {
           mode: 'grid', needJudge: true, truth: true,
           sets: ['A','B','C','D'], defaultSets: { A:[1,2], B:[1,2], C:[2,3], D:[2,3] },
@@ -2252,6 +2251,73 @@
             { id: 'A7', name: '멱집합 공리 (𝒫(A)는 집합)' }
           ],
           required: ['A3', 'A5', 'A6', 'A7']
+        }
+      },
+      {
+        id: '1-11', chapter: 'Ch.1 모임과 집합', label: '1.8', shortTitle: '외연 공리 A1과 동일성',
+        engine: 'logic_table', axiomTag: 'Axiom A1 · Extensionality',
+        lesson: {
+          subtitle: '두 모임(Class)이 같다는 것은 원소가 완전히 같다는 뜻',
+          cards: [
+            { badge: '1. 개념 도입', heading: '모임의 동일성 기준', body: '공리 A1은 ∀x(x ∈ A ⇔ x ∈ B) ⇒ A = B를 선언합니다.' },
+            { badge: '2. 핵심 정리', heading: '원소 동치 판정', formula: '(x ∈ A) ⇔ (x ∈ B)', body: '모양이나 이름이 달라도 원소 소속 진릿값이 모든 행에서 같으면 같은 모임입니다.' },
+            { badge: '3. 게임 목표', heading: '동치 판정 진리표 완성', body: 'A와 B의 원소 소속이 일치하는 행을 판별하세요.' }
+          ]
+        },
+        orig: '외연 공리(A1) 관점에서 두 모임(Class) A, B의 소속 진릿값이 같을 때 동일성 조건을 확인하여라.',
+        easy: '양쪽 소속이 (T,T) 또는 (F,F)이면 같고, 다르면 다릅니다.',
+        hints: ['같은 진릿값 쌍을 찾으세요.', '(T,F)는 불일치입니다.', '도구 호출: 공리 A1.', '앞 두 행을 확인하세요.'],
+        debrief: {
+          why: '외연 공리는 모임의 정체를 원소 외연으로만 결정합니다.',
+          how: ['(T,T) → T', '(T,F) → F', '(F,T) → F', '(F,F) → T'],
+          caution: '서로 다른 이름(A, B)을 써도 원소가 같으면 같은 모임입니다.',
+          next: 'Ch.2 함수 그래프 동일성으로 이어집니다.',
+          example: '{1,2} = {2,1}.',
+          takeaway: 'A = B ⇔ ∀x(x∈A ⇔ x∈B).',
+          links: [{rel:'함수동일성',target:'Ch.2.2 그래프 비교',note:'순서쌍 모임 동일성'}]
+        },
+        mistakeNotes: { 'demorgan-flip': '양쪽 원소 소속이 모두 T이거나 모두 F일 때만 동일합니다.' },
+        quiz: { q: '외연 공리 A1이 규정하는 것은?', opts: ['모임의 동일성 조건', '공집합의 크기', '선택함수의 존재'], ans: 0 },
+        config: {
+          mistakeCode: 'demorgan-flip', targetLabel: 'A≡B',
+          rows: [
+            { p: true, q: true, ans: true },
+            { p: true, q: false, ans: false },
+            { p: false, q: true, ans: false },
+            { p: false, q: false, ans: true }
+          ]
+        }
+      },
+      {
+        id: '0-3', chapter: 'Ch.0 역사적 도입', label: '0.3', shortTitle: '이발사 역설과 공리화',
+        engine: 'axiom_lab', axiomTag: 'Ch.0.2 · 형식화 구분',
+        lesson: {
+          subtitle: '비유적 역설과 형식적 모순을 구분하는 눈',
+          cards: [
+            { badge: '1. 개념 도입', heading: '이발사 역설은 왜 집합론 역설이 아닐까?', body: '마을 이발사 이야기는 "그런 이발사가 존재하지 않는다"로 간단히 끝나지만, 러셀 모임은 형식 논리 안에서 직접 모순을 낳습니다.' },
+            { badge: '2. 핵심 구분', heading: '모임(Class)과 원소 조건', body: '공리계는 비유가 아니라 ∈ 기호와 양화사 규칙으로 모순을 차단합니다.' },
+            { badge: '3. 게임 목표', heading: '형식적 역설의 본질 판별', body: '러셀 역설이 공리화를 강제한 이유를 선택하세요.' }
+          ]
+        },
+        orig: '이발사 역설과 달리 러셀의 역설이 공리적 집합론의 재구축을 강제한 결정적 이유는 무엇인가?',
+        easy: '말장난 비유가 아니라 형식 논리 체계 자체의 모순을 드러냈기 때문입니다.',
+        hints: ['비유는 등장인물 부재로 끝납니다.', '∈ 기호로 정의된 모임에서 모순이 발생합니다.', '도구 호출: Ch.0.2.', '정답 선택지를 확인하세요.'],
+        debrief: {
+          why: '형식 언어 안에서 모순이 발생하면 수학 전체의 무모순성이 위협받습니다.',
+          how: ['비유적 역설과 형식 역설 구분', 'S = {x : x ∉ x}의 형식적 구성 확인', 'NBG 공리계로 신분 제한'],
+          caution: '역설을 "존재하지 않는다"로만 덮으면 공리계의 일관성을 담보할 수 없습니다.',
+          next: 'Ch.1 논리와 모임 연산으로 이어집니다.',
+          example: 'S ∈ 집합(Set) 가정이 모순을 유발합니다.',
+          takeaway: '형식적 모순은 공리 체계 자체를 교정합니다.',
+          links: [{rel:'공리화',target:'Ch.1.2 공리 A2',note:'모임 구성 규칙'}]
+        },
+        quiz: { q: '러셀 역설이 강제한 것은?', opts: ['형식 공리계의 재구성', '이발사 면허제', '유한 집합 금지'], ans: 0 },
+        config: {
+          mode: 'choice', boomText: '⚠️ 형식 모순 미해결!', visualTag: 'FORMAL VS PARABLE',
+          visualFormula: 'Parable vs Formal Contradiction',
+          visualSub: '공리적 집합론 재구축을 강제한 이유를 고르세요',
+          choices: ['형식 논리 체계 자체에서 모순이 도출되기 때문', '원소가 3개보다 많아서', '기호가 너무 길어서'],
+          ans: 0
         }
       }
     ]
@@ -2682,7 +2748,7 @@
           takeaway: '단사는 "도착지 충돌 금지", 전사는 "도착지 빈자리 금지"로 기억하세요.',
           links: [{rel:'역함수',target:'Ch.2.3 Thm 2.21',note:'전단사 ⇔ 역함수 존재'}, {rel:'크기비교',target:'Ch.7.2 대등성',note:'전단사 ⇔ 원소 수 같음'}]
         },
-        quiz: { q: '함수 f : A → B가 역함수를 가지기 위한 필요충분조건은?', opts: ['전단사(단사 ∧ 전사)', '단사만', '전사만'], ans: 0 },
+        quiz: { q: '함수 f : A → B가 역함수를 가지기 위한 필요충분조건은?', opts: ['전단사(단사 ∧ 전사)', '단사이기만 하면 충분하다', '전사이기만 하면 충분하다'], ans: 0 },
         config: { mode: 'map', target: 'inj_only', domain: ['a','b'], codomain: ['1','2','3'], defaultMap: { 0:0, 1:0 }, hintMap: { 0:0, 1:1 } }
       },
       {
@@ -2770,7 +2836,7 @@
           takeaway: '동치=분할(같은 편 묶기), 순서=계층(위아래 줄 세우기)으로 구분하세요.',
           links: [{rel:'계층도표',target:'Ch.4.1 하세 도표',note:'반사·추이를 생략한 순서 그림'}, {rel:'격자',target:'Ch.4.4 격자·부울대수',note:'상한·하한을 갖춘 순서'}]
         },
-        quiz: { q: '대칭이면서 동시에 반대칭인 관계의 예는?', opts: ['항등관계 I_A = {(x,x)}', '전체관계 A×A (|A|≥2)', '엄격 순서 <'], ans: 0 },
+        quiz: { q: '대칭이면서 동시에 반대칭인 관계의 예는?', opts: ['항등관계 I_A = {(x,x)}', '전체관계 A×A (|A|≥2)', '엄격 순서 < (비반사적 순서관계)'], ans: 0 },
         config: { mode: 'matrix', target: 'order', nodes: ['a','b','c'], locked: [] }
       },
       {
@@ -2876,6 +2942,91 @@
           edges: [[0,2],[0,3],[1,2],[1,3],[2,4],[3,4]],
           expected: [4]
         }
+      },
+      {
+        id: '4-3', chapter: 'Ch.4 부분순서 모임', label: '4.4', shortTitle: '쌍대 도표에서 극소 찾기',
+        engine: 'hasse_poset', axiomTag: 'Thm 4.24 · Duality',
+        lesson: {
+          subtitle: '하세 도표를 180° 뒤집으면 극대 원소가 극소 원소가 됩니다',
+          cards: [
+            { badge: '1. 개념 도입', heading: '쌍대성 원리', body: '순서 ≤를 ≥로 바꾸면 위아래가 반전됩니다.' },
+            { badge: '2. 핵심 정리', heading: '극대 ↔ 극소', formula: 'Maximal(P, ≤) = Minimal(P, ≥)', body: '도표에서 바닥 원소 e를 선택해 쌍대성을 확인하세요.' },
+            { badge: '3. 게임 목표', heading: 'e 노드 선택', body: '쌍대 버튼을 눌러본 뒤 e를 선택하세요.' }
+          ]
+        },
+        orig: '쌍대 순서에서 극소 원소(원래 도표의 최솟값 e)를 선택하여라.',
+        easy: 'e 노드를 선택하고 검증하세요.',
+        hints: ['e는 바닥 원소입니다.', '인덱스 4를 고르세요.', '도구 호출: 정리 4.24.', 'e를 선택하세요.'],
+        debrief: {
+          why: '쌍대성으로 인해 순서 명제의 참·거짓이 보존됩니다.',
+          how: ['≤를 ≥로 반전', 'e의 위치 확인', '검증 완료'],
+          caution: '유한 포셋이라도 최소·최대 원소는 없을 수 있습니다.',
+          next: 'Ch.5 선택공리와 극대원리로 이어집니다.',
+          example: '멱집합 𝒫(A)의 쌍대.',
+          takeaway: '쌍대성은 증명량을 절반으로 줄입니다.',
+          links: [{rel:'극대원리',target:'Ch.5.4 조른의 보조정리',note:'극대 원소 존재'}]
+        },
+        quiz: { q: '쌍대성 원리가 성립하는 이유는?', opts: ['역관계도 부분순서이기 때문', '유한 부분순서 집합에서만 성립하기 때문', '합집합과 교집합의 교환법칙 때문'], ans: 0 },
+        config: {
+          nodes: [{lbl:'a',x:85,y:40},{lbl:'d',x:195,y:40},{lbl:'b',x:85,y:106},{lbl:'c',x:195,y:106},{lbl:'e',x:140,y:152}],
+          edges: [[0,2],[0,3],[1,2],[1,3],[2,4],[3,4]],
+          expected: [4]
+        }
+      },
+      {
+        id: '3-3', chapter: 'Ch.3 관계', label: '3.4', shortTitle: '반사·대칭 폐포 실험',
+        engine: 'rel_matrix', axiomTag: 'Def 3.2 · Closure',
+        lesson: {
+          subtitle: '잠긴 (a, b)를 동치관계로 확장하는 최소 조건',
+          cards: [
+            { badge: '1. 개념 도입', heading: '관계의 폐포', body: '주어진 순서쌍을 포함하면서 반사·대칭·추이를 만족하는 가장 작은 동치관계를 만듭니다.' },
+            { badge: '2. 핵심 규칙', heading: '대각선과 대칭쌍', formula: '(a,b) ∈ G ⇒ (b,a) ∈ G', body: 'a와 b가 묶이면 자기 루프와 역방향 (b,a)가 함께 필요합니다.' },
+            { badge: '3. 게임 목표', heading: '최소 동치관계 완성', body: 'c는 독립 섬으로 두고 a, b만 묶어 보세요.' }
+          ]
+        },
+        orig: 'S = {a, b, c}에서 (a, b)만 잠긴 상태로 최소 동치관계 G를 완성하여라.',
+        easy: 'aa, bb, cc와 ba를 켜서 {a,b}와 {c} 두 섬으로 나누세요.',
+        hints: ['c와 a,b 사이는 끄세요.', 'aa, bb, cc, ba를 켜세요.', '도구 호출: 정리 3.10.', '대각선과 ba를 확인하세요.'],
+        debrief: {
+          why: '분할 {{a,b}, {c}}에 대응하는 동치관계는 원소 5개입니다.',
+          how: ['aa, bb, cc [반사]', 'ab, ba [대칭·추이]', 'A/G = {{a,b}, {c}}'],
+          caution: 'c를 연결하면 9개짜리 전체관계가 되어 최소가 아닙니다.',
+          next: 'Ch.4 부분순서 모임으로 이어집니다.',
+          example: '짝수/홀수 분할.',
+          takeaway: '동치류 크기 n₁, n₂면 원소 수는 n₁²+n₂².',
+          links: [{rel:'순서구조',target:'Ch.4.3 하세 도표',note:'순서 관계 비교'}]
+        },
+        quiz: { q: '크기 2와 1로 분할된 동치관계의 원소 수는?', opts: ['5개', '4개', '9개'], ans: 0 },
+        config: {
+          mode: 'matrix', target: 'min_equiv', nodes: ['a','b','c'], locked: [[0,1]],
+          expectedMat: [[1,1,0],[1,1,0],[0,0,1]]
+        }
+      },
+      {
+        id: '2-4', chapter: 'Ch.2 함수', label: '2.5', shortTitle: '전사만 성립하는 함수 짓기',
+        engine: 'function_map', axiomTag: 'Def 2.7 · Surjection',
+        lesson: {
+          subtitle: '공역의 모든 원소를 빠짐없이 채우는 전사 함수',
+          cards: [
+            { badge: '1. 개념 도입', heading: '치역 = 공역 조건', body: '정의역 {a, b, c}에서 공역 {1, 2}로 대응할 때 비둘기집 원리상 충돌은 생기지만 빈자리는 없앨 수 있습니다.' },
+            { badge: '2. 핵심 정의', heading: '전사(Surjective)', formula: '∀y ∈ B, ∃x ∈ A (f(x) = y)', body: '1과 2가 모두 적어도 한 번 이상 선택되면 전사입니다.' },
+            { badge: '3. 게임 목표', heading: '전사 O, 단사 X 구성', body: 'a→1, b→2, c→1 형태로 연결해 보세요.' }
+          ]
+        },
+        orig: 'A = {a, b, c}, B = {1, 2}에서 전사(Surjective)이지만 단사(Injective)는 아닌 함수 f를 구성하여라.',
+        easy: '1과 2를 모두 선택하되, 한 곳에는 화살표 2개를 모아 단사는 X로 만드세요.',
+        hints: ['공역 1, 2가 모두 쓰여야 합니다.', '세 원소를 두 곳에 나누세요.', '도구 호출: 정의 2.7.', 'a→1, b→2, c→1로 맞춰보세요.'],
+        debrief: {
+          why: '모든 공역 원소가 상(Image)에 포함되면 전사입니다.',
+          how: ['f(a)=1, f(b)=2, f(c)=1', 'ran f = {1,2} = B [전사 O]', 'f(a)=f(c) 이므로 단사 X'],
+          caution: '전사라고 해서 역함수가 존재하지는 않습니다.',
+          next: 'Ch.3 관계의 표준 분해로 이어집니다.',
+          example: '나머지 연산 mod 2는 전사입니다.',
+          takeaway: '전사 = 공역 빈자리 0개.',
+          links: [{rel:'표준분해',target:'Ch.3.5 Thm 3.23',note:'전사·전단사·단사 분해'}]
+        },
+        quiz: { q: '전사 함수의 치역과 공역의 관계는?', opts: ['완전히 같다', '치역이 공역의 진부분집합', '무관하다'], ans: 0 },
+        config: { mode: 'map', target: 'surj_only', domain: ['a','b','c'], codomain: ['1','2'], defaultMap: { 0:0, 1:0, 2:0 }, hintMap: { 0:0, 1:1, 2:0 } }
       }
     ]
   });
@@ -3063,7 +3214,7 @@
           takeaway: '자연수는 "개수"이자 "직전 자연수들의 집합"으로 설계되었습니다.',
           links: [{rel:'수학적 귀납',target:'Ch.6.2 Thm 6.3',note:'ω의 부분집합 증명법'}, {rel:'무한 서수',target:'Ch.9 ω와 ω+1',note:'극한 단계로 무한 확장'}]
         },
-        quiz: { q: '폰 노이만 자연수에서 3 ∈ 4의 참/거짓은?', opts: ['참 (3은 4={0,1,2,3}의 원소)', '거짓', '정의 불가'], ans: 0 },
+        quiz: { q: '폰 노이만 자연수에서 3 ∈ 4의 참/거짓은?', opts: ['참 (3은 4={0,1,2,3}의 원소)', '거짓 (3은 4의 원소가 아니다)', '정의 불가 (자연수끼리는 ∈ 비교를 할 수 없다)'], ans: 0 },
         config: { mode: 'nat', targetN: 3 }
       },
       {
@@ -3094,7 +3245,7 @@
           takeaway: 'ω ≈ ℤ ≈ ℚ(가산) < 𝒫(ω) ≈ ℝ(비가산)!',
           links: [{rel:'기수산술',target:'Ch.8 무한 기수',note:'ℵ₀ + ℵ₀ = ℵ₀ < 2^ℵ₀'}, {rel:'독립성',target:'Ch.9·11 연속체 가설',note:'ℵ₁ = 2^ℵ₀ 인가?'}]
         },
-        quiz: { q: '자연수 ω와 진부분집합인 짝수 전체 2ω의 크기 관계는?', opts: ['크기가 같다 (ω ≈ 2ω)', 'ω가 더 크다', '비교 불가'], ans: 0 },
+        quiz: { q: '자연수 ω와 진부분집합인 짝수 전체 2ω의 크기 관계는?', opts: ['크기가 같다 (ω ≈ 2ω)', 'ω가 더 크다 (2ω는 진부분집합이므로)', '비교 불가 (무한집합끼리는 크기를 정의할 수 없음)'], ans: 0 },
         config: {
           mode: 'choice', visualTag: 'CANTOR CARDINALITY CHECK',
           visualFormula: 'ω ≈ ℤ ≈ ℚ   vs   𝒫(ω) ≈ ℝ',
@@ -3102,6 +3253,84 @@
           choices: ['자연수의 멱집합 𝒫(ω)', '정수 전체 집합 ℤ', '유리수 전체 집합 ℚ', '짝수 자연수 전체 2ω'],
           ans: 0
         }
+      },
+      {
+        id: '7-2', chapter: 'Ch.7 유한과 무한', label: '7.5', shortTitle: '대등성 전단사 짝짓기',
+        engine: 'function_map', axiomTag: 'Thm 7.28 · Bijection',
+        lesson: {
+          subtitle: '두 집합의 크기가 같다(A ≈ B)는 것은 전단사 짝짓기가 가능하다는 뜻',
+          cards: [
+            { badge: '1. 개념 도입', heading: '일대일 대응과 대등성', body: '무한 집합이든 유한 집합이든 두 집합의 크기를 비교할 때 전단사 함수를 만듭니다.' },
+            { badge: '2. 핵심 정리', heading: '칸토어의 대등성', formula: 'A ≈ B ⇔ ∃f : A → B (전단사)', body: '출발 원소와 도착 원소를 충돌·빈자리 없이 1:1로 연결하세요.' },
+            { badge: '3. 조작 목표', heading: '전단사 짝짓기 완성', body: 'a, b를 1, 2에 하나씩 연결해 대등성을 확인하세요.' }
+          ]
+        },
+        orig: '두 집합 A = {a, b}, B = {1, 2}가 대등함(A ≈ B)을 보이는 전단사 함수를 직접 구성하여라.',
+        easy: 'a→1, b→2 또는 a→2, b→1로 연결해 단사·전사를 모두 O로 만드세요.',
+        hints: ['중복 도착지가 없어야 합니다.', '1과 2가 모두 선택되어야 합니다.', '도구 호출: 정의 7.2.', 'a→1, b→2로 맞춰드렸어요.'],
+        debrief: {
+          why: '전단사 함수가 존재하므로 두 집합의 기수가 같습니다.',
+          how: ['f(a)=1, f(b)=2 설정', '단사 O, 전사 O', 'A ≈ B 확인'],
+          caution: '칸토어 정리에 의해 A와 𝒫(A) 사이에는 전단사가 존재할 수 없습니다.',
+          next: 'Ch.8 무한 기수 거듭제곱으로 이어집니다.',
+          example: 'ℕ ≈ 2ℕ.',
+          takeaway: '크기 비교 = 전단사 존재 여부.',
+          links: [{rel:'기수산술',target:'Ch.8.4 2^κ',note:'무한 지수 도약'}]
+        },
+        quiz: { q: 'A에서 𝒫(A)로의 전사 함수가 존재할 수 있는가?', opts: ['존재할 수 없다', '항상 존재한다', 'A가 유한할 때만'], ans: 0 },
+        config: { mode: 'map', target: 'bij', domain: ['a','b'], codomain: ['1','2'], defaultMap: { 0:0, 1:0 }, hintMap: { 0:0, 1:1 } }
+      },
+      {
+        id: '6-2', chapter: 'Ch.6 자연수', label: '6.2', shortTitle: '자연수 5까지 후속자 계단',
+        engine: 'ordinal_stepper', axiomTag: 'Thm 6.3 · Induction',
+        lesson: {
+          subtitle: '귀납법의 토대가 되는 후속자 계단 오르기',
+          cards: [
+            { badge: '1. 개념 도입', heading: '페아노 공리와 ω', body: '0에서 시작해 n⁺ = n ∪ {n}을 5번 적용하면 자연수 5를 얻습니다.' },
+            { badge: '2. 핵심 정리', heading: '귀납적 집합', body: '0 ∈ X이고 n ∈ X ⇒ n⁺ ∈ X이면 ω ⊆ X입니다.' },
+            { badge: '3. 게임 목표', heading: '자연수 5 만들기', body: '후속자 버튼을 5번 눌러 보세요.' }
+          ]
+        },
+        orig: '후속자 연산 n⁺ = n ∪ {n}을 반복해 자연수 5를 구성하여라.',
+        easy: '[➕ 후속자 (n⁺)]를 5번 눌러 5를 만드세요.',
+        hints: ['0에서 시작합니다.', '5번 누르면 됩니다.', '도구 호출: 정리 6.3.', '5로 맞추세요.'],
+        debrief: {
+          why: '자연수 n은 직전 자연수 0, 1, …, n-1을 원소로 갖습니다.',
+          how: ['0→1→2→3→4→5', '원소 수 5 확인', '검증 완료'],
+          caution: '5는 {0,1,2,3,4}입니다.',
+          next: 'Ch.7 무한 대등성으로 이어집니다.',
+          example: 'n < m ⇔ n ∈ m.',
+          takeaway: '순서와 원소 관계가 일치합니다.',
+          links: [{rel:'대등성',target:'Ch.7.4 가산무한',note:'ω와 대등한 집합'}]
+        },
+        quiz: { q: '자연수 5의 가장 큰 원소는?', opts: ['4', '5', '∅'], ans: 0 },
+        config: { mode: 'nat', targetN: 5 }
+      },
+      {
+        id: '5-2', chapter: 'Ch.5 선택공리', label: '5.6', shortTitle: '선택 함수 직접 매핑하기',
+        engine: 'function_map', axiomTag: 'A10 · Choice Function',
+        lesson: {
+          subtitle: '비지 않은 서로소 집합들에서 대표 원소 1개씩 뽑아 함수 만들기',
+          cards: [
+            { badge: '1. 개념 도입', heading: '선택 함수의 시각적 의미', body: '서로 다른 방 {a, b, c}에 각각 원소들이 들어 있을 때, 각 방에서 정확히 하나의 대표를 뽑아 연결하는 대응이 선택 함수입니다.' },
+            { badge: '2. 핵심 조건', heading: '단사성(서로 다른 대표)', formula: '∀B∈FAM (B ≠ ∅ ⇒ f(B) ∈ B)', body: '서로소인 집합들에서는 각 방의 대표가 서로 겹치지 않아 자연스럽게 단사 함수가 됩니다.' },
+            { badge: '3. 조작 목표', heading: 'a→1, b→2로 단사 선택 함수 구성', body: '두 방 a, b에서 서로 다른 대표 1, 2를 뽑아 단사(전사 X)로 연결해 보세요.' }
+          ]
+        },
+        orig: '서로소인 두 집합 대표 선택 모형에서 단사(Injective)이지만 전사는 아닌 선택 함수 f : {a, b} → {1, 2, 3}을 구성하여라.',
+        easy: 'a와 b가 서로 다른 숫자를 선택하도록 화살표를 연결하세요 (빈자리 1개 유지).',
+        hints: ['같은 도착지에 두 화살표가 모이면 안 됩니다.', 'a→1, b→2 형태로 연결하세요.', '도구 호출: 공리 A10.', 'a→1, b→2로 맞춰드렸어요.'],
+        debrief: {
+          why: '서로소인 집합들에서 각각 대표를 뽑으면 자연스럽게 단사 선택 함수가 만들어집니다.',
+          how: ['f(a)=1, f(b)=2 지정', '충돌 없음 [단사 O]', '3은 선택되지 않음 [전사 X]'],
+          caution: '공집합이 포함된 가족에는 선택 함수가 존재할 수 없습니다.',
+          next: 'Ch.6 자연수 ω 구성으로 이어집니다.',
+          example: '각 반에서 반장을 1명씩 뽑는 대응.',
+          takeaway: 'AC = 선택 함수의 존재 보장.',
+          links: [{rel:'자연수',target:'Ch.6.1 무한공리',note:'ω 구성'}]
+        },
+        quiz: { q: '공집합을 포함하는 가족에 선택함수가 존재할 수 없는 이유는?', opts: ['공집합에서 뽑을 원소가 없어서', '가족의 원소가 유한 개뿐이라서', '선택함수가 단사 함수가 될 수 없어서'], ans: 0 },
+        config: { mode: 'map', target: 'inj_only', domain: ['a','b'], codomain: ['1','2','3'], defaultMap: { 0:0, 1:0 }, hintMap: { 0:0, 1:1 } }
       }
     ]
   });
@@ -3253,7 +3482,7 @@
           takeaway: '초한재귀 = 기저(0) + 후속자(α⁺) + 극한(λ).',
           links: [{rel:'모형구성',target:'Ch.11.5 구성가능 우주',note:'L_α 계층 정의'}, {rel:'독립성',target:'Ch.11.3 코엔 강제법',note:'메타수학 완결'}]
         },
-        quiz: { q: '초한재귀에서 극한 서수 λ에 필요한 조건은?', opts: ['λ보다 작은 서수들의 누적 합집합', '직전 서수 λ-1의 값', '유한 집합의 크기'], ans: 0 },
+        quiz: { q: '초한재귀에서 극한 서수 λ에 필요한 조건은?', opts: ['λ보다 작은 서수들의 누적 합집합', '직전 서수 λ-1에서의 값 하나만 사용', '유한 집합의 크기로만 결정되는 값'], ans: 0 },
         config: {
           mode: 'choice', visualTag: 'TRANSFINITE RECURSION',
           visualFormula: 'F(λ) = ?   (λ는 극한 서수)',
@@ -3290,13 +3519,127 @@
           takeaway: '공리계는 고정된 절대 진리가 아니라, 어떤 세계(모형)를 연구할지 정하는 출발점입니다.',
           links: [{rel:'전체완주',target:'Act 1~4 복습 덱',note:'SRS 간격 반복으로 장기 기억화'}, {rel:'기하비유',target:'Ch.0.3 비유클리드 기하',note:'평행선 공준의 독립성'}]
         },
-        quiz: { q: 'ZFC 공리계에서 ¬CH를 만족하는 모형을 구성해 CH의 독립성을 완성한 수학자는?', opts: ['폴 코엔 (Paul Cohen)', '게오르크 칸토어', '버트런드 러셀'], ans: 0 },
+        quiz: { q: 'ZFC 공리계에서 ¬CH를 만족하는 모형을 구성해 CH의 독립성을 완성한 수학자는?', opts: ['폴 코엔 (Paul Cohen)', '게오르크 칸토어 (Georg Cantor)', '버트런드 러셀 (Bertrand Russell)'], ans: 0 },
         config: {
           mode: 'choice', visualTag: 'INDEPENDENCE RESULT (GÖDEL & COHEN)',
           visualFormula: 'Con(ZFC) ⇒ CH는 증명도 반박도 불가',
           visualSub: '구성가능 우주(L)와 강제법(Forcing)이 밝힌 CH의 지위',
           choices: ['CH는 ZFC로부터 독립적이다 (Independent)', 'CH는 ZFC에서 참으로 증명된다', 'CH는 ZFC에서 거짓으로 반박된다', 'CH는 모순을 일으킨다'],
           ans: 0
+        }
+      },
+      {
+        id: '11-2', chapter: 'Ch.11 무모순성과 독립성', label: '11.5', shortTitle: '구성가능 우주 L과 AC',
+        engine: 'axiom_lab', axiomTag: 'Ch.11.5 · Gödel L',
+        lesson: {
+          subtitle: '괴델이 증명한 "선택공리는 모순을 만들지 않는다"',
+          cards: [
+            { badge: '1. 개념 도입', heading: '내부 모형 L', body: '정의 가능한 집합만 초한재귀로 쌓아 만든 모형 L은 ZF를 만족합니다.' },
+            { badge: '2. 핵심 정리', heading: '상대적 무모순성', body: 'Con(ZF) ⇒ Con(ZFC + CH).' },
+            { badge: '3. 게임 목표', heading: '괴델의 기여 판별', body: '올바른 설명을 고르세요.' }
+          ]
+        },
+        orig: '괴델의 구성가능 우주(L)가 확정한 메타수학적 결론은 무엇인가?',
+        easy: 'ZF가 무모순이면 ZFC와 CH를 함께 넣어도 모순이 생기지 않습니다.',
+        hints: ['반박 불가능성을 보였습니다.', '강제법은 코엔의 기여입니다.', '도구 호출: Ch.11.5.', '정답을 고르세요.'],
+        debrief: {
+          why: '내부 모형 L 안에서 AC와 CH가 참이므로 ZF에서 AC/CH를 부정하는 모순을 이끌 수 없습니다.',
+          how: ['L ⊨ ZF', 'L ⊨ AC', 'L ⊨ CH'],
+          caution: '상대적 무모순성이 곧 절대적 무모순성을 뜻하지는 않습니다.',
+          next: 'Act 1~4 전체 복습 덱으로 마무리하세요.',
+          example: 'L_α 계층.',
+          takeaway: '괴델(L) + 코엔(Forcing) = 독립성.',
+          links: [{rel:'전체복습',target:'SRS 복습 덱',note:'장기 기억 점검'}]
+        },
+        quiz: { q: '구성가능 우주 L을 도입한 수학자는?', opts: ['쿠르트 괴델', '폴 코엔', '에른스트 체르멜로'], ans: 0 },
+        config: {
+          mode: 'choice', boomText: '⚠️ 메타수학 판별 오류!', visualTag: 'CONSTRUCTIBLE UNIVERSE L',
+          visualFormula: 'Con(ZF) ⇒ Con(ZFC + CH)',
+          visualSub: '괴델의 L 모형이 보인 결과를 고르세요',
+          choices: ['ZF가 무모순이면 ZFC + CH도 무모순이다', 'CH는 ZF에서 증명된다', 'AC는 모순이다'],
+          ans: 0
+        }
+      },
+      {
+        id: '10-2', chapter: 'Ch.10 초한재귀', label: '10.2', shortTitle: '초한재귀 순서 관계 짓기',
+        engine: 'rel_matrix', axiomTag: 'Ch.10.1 · Recursion Order',
+        lesson: {
+          subtitle: '초한재귀가 작동하는 잘 정렬된 순서 관계를 행렬로 확인하기',
+          cards: [
+            { badge: '1. 개념 도입', heading: '선행 원소와 재귀', body: '초한재귀는 반사·반대칭·추이를 만족하는 순서 관계 위에서 정의됩니다.' },
+            { badge: '2. 핵심 규칙', heading: '부분순서 조건', formula: '순서관계 = 반사 ∧ 반대칭 ∧ 추이', body: '대각선(aa, bb, cc)을 켜고 일방통행 화살표(ab 등)를 하나 이상 연결하세요.' },
+            { badge: '3. 조작 목표', heading: '3×3 순서 관계 완성', body: '반사·반대칭·추이 LED를 모두 초록으로 맞추세요.' }
+          ]
+        },
+        orig: '초한재귀의 기반이 되는 비자명한 부분순서 관계(반사·반대칭·추이)를 S={a, b, c} 위에 구성하여라.',
+        easy: '대각선 aa, bb, cc를 켜고 ab를 하나 이상 켜서 검증하세요.',
+        hints: ['aa, bb, cc를 켜세요.', 'ab를 켰다면 ba는 끄세요.', '도구 호출: Ch.10.1.', '자기 루프와 ab를 켜드렸어요.'],
+        debrief: {
+          why: '사이클 없는 방향성(반대칭·추이)이 보장되어야 재귀 정의가 모순 없이 닫힙니다.',
+          how: ['aa, bb, cc [반사]', 'ab ∈ G, ba ∉ G [반대칭]', '추이율 충족'],
+          caution: '양방향 화살표가 생기면 반대칭이 깨집니다.',
+          next: 'Ch.11 모형론과 독립성으로 이어집니다.',
+          example: '서수 순서 <.',
+          takeaway: '재귀는 잘 정렬된 순서 위에서만 유일합니다.',
+          links: [{rel:'모형론',target:'Ch.11.3 독립성',note:'메타수학'}]
+        },
+        quiz: { q: 'F(α⁺)의 올바른 형태는?', opts: ['G(F(α))', 'F(0)', '∅'], ans: 0 },
+        config: { mode: 'matrix', target: 'order', nodes: ['a','b','c'], locked: [] }
+      },
+      {
+        id: '9-3', chapter: 'Ch.9 서수 산술', label: '9.3', shortTitle: '서수 계단 ω + 1 조작',
+        engine: 'ordinal_stepper', axiomTag: 'Ch.9.2 · Ordinal Step',
+        lesson: {
+          subtitle: '무한 극한 ω를 넘어 다음 서수 ω + 1을 직접 건설하기',
+          cards: [
+            { badge: '1. 개념 도입', heading: '서수 덧셈의 비가환성', body: '1 + ω = ω 이지만 ω + 1은 ω보다 엄격히 큽니다.' },
+            { badge: '2. 핵심 조작', heading: '극한 → 후속자 순서', formula: 'ω → ω + 1', body: '먼저 [⋃ 극한 (ω 도달)]을 누른 뒤 [➕ 후속자 (+1)]을 딱 1번 눌러 ω + 1을 만드세요.' },
+            { badge: '3. 조작 목표', heading: 'ω + 1 완성', body: '유한 단계가 아니라 무한 극한 뒤에 +1을 붙여야 합니다.' }
+          ]
+        },
+        orig: '초한 서수 연산 패드로 ω 극한에 도달한 뒤 후속자(+1)를 적용하여 ω + 1을 직접 구성하여라.',
+        easy: '[⋃ 극한 (ω 도달)] → [➕ 후속자 (+1)] 순서로 누르고 검증하세요!',
+        hints: ['먼저 ω에 도달하세요.', '그 다음 +1을 딱 1번 누르세요.', '도구 호출: Ch.9.2.', 'ω + 1로 세팅해 드렸어요.'],
+        debrief: {
+          why: 'ω + 1에는 최댓값(ω)이 존재해 ω와 순서형이 다릅니다.',
+          how: ['극한 ω 도달', '후속자 +1 적용', 'ω + 1 검증 완료'],
+          caution: '유한 단계에서 +1을 누르면 자연수만 커집니다.',
+          next: 'Ch.10 초한재귀로 이어집니다.',
+          example: 'ω · 2 = ω + ω.',
+          takeaway: '서수 연산은 오른쪽 인자가 핵심입니다.',
+          links: [{rel:'초한재귀',target:'Ch.10.1 λ',note:'극한 단계'}]
+        },
+        quiz: { q: '서수 곱셈 ω · 2는 무엇과 같은가?', opts: ['ω + ω', 'ω', 'ω²'], ans: 0 },
+        config: { mode: 'ordinal', order: 'w_plus_1' }
+      },
+      {
+        id: '8-2', chapter: 'Ch.8 기수 산술', label: '8.5', shortTitle: '기수 순서 하세 도표',
+        engine: 'hasse_poset', axiomTag: 'Ch.8.4 · Cardinal Order',
+        lesson: {
+          subtitle: '기수들의 대소 관계를 하세 도표로 읽어내기',
+          cards: [
+            { badge: '1. 개념 도입', heading: '기수의 전순서', body: '선택공리를 받아들이면 모든 기수는 ≤로 비교 가능하며, 가장 작은 무한 기수는 ℵ₀입니다.' },
+            { badge: '2. 핵심 정리', heading: '연속체 기수 2^ℵ₀', formula: 'ℵ₀ < 2^ℵ₀', body: '아래 도표에서 가장 아래(최솟값)에 있는 기수 노드 e를 선택해 보세요.' },
+            { badge: '3. 조작 목표', heading: '최소 기수 위치 찾기', body: '쌍대 버튼으로 위아래를 뒤집어 보고 바닥 원소 e를 선택하세요.' }
+          ]
+        },
+        orig: '주어진 기수 비교 하세 도표에서 가장 작은 원소(최솟값 e)를 선택하여라.',
+        easy: '도표 맨 아래에 있는 바닥 원소 e를 탭하세요.',
+        hints: ['최솟값은 모든 원소 아래에 있습니다.', 'e 노드를 선택하세요.', '도구 호출: Ch.8.4.', 'e를 선택해 드렸어요.'],
+        debrief: {
+          why: '정렬된 기수 사슬에서 가장 작은 무한 기수는 ℵ₀입니다.',
+          how: ['도표 바닥 확인', 'e 노드 선택', '최소 원소 검증'],
+          caution: '기수 ℵ₀ + ℵ₀ = ℵ₀이지만, 2^ℵ₀ > ℵ₀입니다.',
+          next: 'Ch.9 서수 산술로 이어집니다.',
+          example: '|ℝ| = 2^ℵ₀.',
+          takeaway: '기수 지수 2^κ는 항상 κ보다 큽니다.',
+          links: [{rel:'서수비교',target:'Ch.9.2 ω+1',note:'서수 비가환성'}]
+        },
+        quiz: { q: 'ℵ₀^ℵ₀ 의 값은?', opts: ['2^ℵ₀', 'ℵ₀', '1'], ans: 0 },
+        config: {
+          nodes: [{lbl:'a',x:85,y:40},{lbl:'d',x:195,y:40},{lbl:'b',x:85,y:106},{lbl:'c',x:195,y:106},{lbl:'e',x:140,y:152}],
+          edges: [[0,2],[0,3],[1,2],[1,3],[2,4],[3,4]],
+          expected: [4]
         }
       }
     ]
@@ -3308,13 +3651,6 @@
 
 <script>
   window.PinterCore.boot();
-</script>
-<script>
-  if ('serviceWorker' in navigator && location.protocol.indexOf('http') === 0) {
-    window.addEventListener('load', function () {
-      navigator.serviceWorker.register('./sw.js').catch(function () {});
-    });
-  }
 </script>
 </body>
 </html>
